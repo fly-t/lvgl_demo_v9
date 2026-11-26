@@ -1,0 +1,13 @@
+idf_component_register(
+    SRCS
+        "eez-flow.cpp"
+        "ui.c"
+        "screens.c"
+        "styles.c"
+        "images.c"
+        "actions.cpp"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        lvgl__lvgl
+)

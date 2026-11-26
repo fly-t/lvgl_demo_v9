@@ -1,0 +1,5 @@
+dependencies:
+  guition/esp_lcd_touch_gsl3680: ^0.1.0
+  lvgl/lvgl: 9.5.0
+  waveshare/esp32_p4_platform:
+    override_path: "../components/waveshare__esp32_p4_platform"

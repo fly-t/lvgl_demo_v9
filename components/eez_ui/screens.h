@@ -19,6 +19,16 @@ enum ScreensEnum {
 typedef struct _objects_t {
     lv_obj_t *main;
     lv_obj_t *sys_info;
+    lv_obj_t *obj0;
+    lv_obj_t *obj1;
+    lv_obj_t *btn_wlan;
+    lv_obj_t *obj2;
+    lv_obj_t *btn_ble;
+    lv_obj_t *obj3;
+    lv_obj_t *btn_light;
+    lv_obj_t *obj4;
+    lv_obj_t *obj5;
+    lv_obj_t *obj6;
 } objects_t;
 
 extern objects_t objects;

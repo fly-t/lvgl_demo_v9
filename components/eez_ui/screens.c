@@ -13,7 +13,7 @@
 objects_t objects;
 
 static const char *screen_names[] = { "Main", "WIFI" };
-static const char *object_names[] = { "main", "wifi", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_light", "obj4", "obj5", "obj6", "panl_wifi_list", "obj7", "panel_wifi_item_list", "btn_wlan_item", "obj8", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "obj9", "obj10", "btn_refresh_wifi", "keyboard", "obj11" };
+static const char *object_names[] = { "main", "wifi", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_light", "obj4", "obj5", "obj6", "panl_wifi_list", "obj7", "panel_wifi_item_list", "btn_wlan_item", "obj8", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "obj9", "btn_refresh_wifi", "label_refresh_wifi", "obj10", "keyboard", "obj11" };
 
 //
 // Event handlers
@@ -54,17 +54,6 @@ static void event_handler_cb_wifi_obj9(lv_event_t *e) {
     }
 }
 
-static void event_handler_cb_wifi_obj10(lv_event_t *e) {
-    lv_event_code_t event = lv_event_get_code(e);
-    void *flowState = lv_event_get_user_data(e);
-    (void)flowState;
-    
-    if (event == LV_EVENT_CLICKED) {
-        e->user_data = (void *)0;
-        flowPropagateValueLVGLEvent(flowState, 18, 0, e);
-    }
-}
-
 static void event_handler_cb_wifi_btn_refresh_wifi(lv_event_t *e) {
     lv_event_code_t event = lv_event_get_code(e);
     void *flowState = lv_event_get_user_data(e);
@@ -73,6 +62,28 @@ static void event_handler_cb_wifi_btn_refresh_wifi(lv_event_t *e) {
     if (event == LV_EVENT_CLICKED) {
         e->user_data = (void *)0;
         action_btn_refresh_wifi_clicked(e);
+    }
+}
+
+static void event_handler_cb_wifi_label_refresh_wifi(lv_event_t *e) {
+    lv_event_code_t event = lv_event_get_code(e);
+    void *flowState = lv_event_get_user_data(e);
+    (void)flowState;
+    
+    if (event == LV_EVENT_CLICKED) {
+        e->user_data = (void *)0;
+        action_btn_refresh_wifi_clicked(e);
+    }
+}
+
+static void event_handler_cb_wifi_obj10(lv_event_t *e) {
+    lv_event_code_t event = lv_event_get_code(e);
+    void *flowState = lv_event_get_user_data(e);
+    (void)flowState;
+    
+    if (event == LV_EVENT_CLICKED) {
+        e->user_data = (void *)0;
+        flowPropagateValueLVGLEvent(flowState, 20, 0, e);
     }
 }
 
@@ -547,6 +558,27 @@ void create_screen_wifi() {
             {
                 lv_obj_t *parent_obj = obj;
                 {
+                    // btn_refresh_wifi
+                    lv_obj_t *obj = lv_button_create(parent_obj);
+                    objects.btn_refresh_wifi = obj;
+                    lv_obj_set_pos(obj, 72, 37);
+                    lv_obj_set_size(obj, 287, 82);
+                    lv_obj_add_event_cb(obj, event_handler_cb_wifi_btn_refresh_wifi, LV_EVENT_ALL, flowState);
+                    {
+                        lv_obj_t *parent_obj = obj;
+                        {
+                            // label_refresh_wifi
+                            lv_obj_t *obj = lv_label_create(parent_obj);
+                            objects.label_refresh_wifi = obj;
+                            lv_obj_set_pos(obj, 0, 0);
+                            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+                            lv_obj_add_event_cb(obj, event_handler_cb_wifi_label_refresh_wifi, LV_EVENT_ALL, flowState);
+                            lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+                            lv_label_set_text_static(obj, "Refresh wifi");
+                        }
+                    }
+                }
+                {
                     lv_obj_t *obj = lv_button_create(parent_obj);
                     objects.obj10 = obj;
                     lv_obj_set_pos(obj, 932, 37);
@@ -560,24 +592,6 @@ void create_screen_wifi() {
                             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                             lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
                             lv_label_set_text_static(obj, "Back Home");
-                        }
-                    }
-                }
-                {
-                    lv_obj_t *obj = lv_button_create(parent_obj);
-                    lv_obj_set_pos(obj, 72, 37);
-                    lv_obj_set_size(obj, 287, 82);
-                    {
-                        lv_obj_t *parent_obj = obj;
-                        {
-                            // btn_refresh_wifi
-                            lv_obj_t *obj = lv_label_create(parent_obj);
-                            objects.btn_refresh_wifi = obj;
-                            lv_obj_set_pos(obj, 0, 0);
-                            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-                            lv_obj_add_event_cb(obj, event_handler_cb_wifi_btn_refresh_wifi, LV_EVENT_ALL, flowState);
-                            lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-                            lv_label_set_text_static(obj, "Refresh wifi");
                         }
                     }
                 }

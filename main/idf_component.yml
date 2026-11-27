@@ -1,4 +1,6 @@
 dependencies:
+  espressif/esp_hosted: ">=2.12,<3.0"
+  espressif/esp_wifi_remote: ">=1.6,<2.0"
   guition/esp_lcd_touch_gsl3680: ^0.1.0
   lvgl/lvgl: 9.5.0
   waveshare/esp32_p4_platform:

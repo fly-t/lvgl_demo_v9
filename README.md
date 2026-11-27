@@ -19,6 +19,8 @@
 
 ## 软件依赖
 
+本项目的 ESP32-P4 通过 SDIO 使用 ESP32-C6 协处理器提供 Wi-Fi。Wi-Fi 扫描依赖 ESP-Hosted host 组件和 `esp_wifi_remote`；C6 需要运行与 host 组件版本及 SDIO 配置兼容的 ESP-Hosted slave 固件。首次接入时请在 `menuconfig` 中核对 Hosted 传输方式和本板 SDIO 配置，并确认 C6 固件已烧录。
+
 - ESP-IDF 5.5 或更高版本（本地 BSP 声明 `idf: >=5.5`）
 - LVGL 9.5.0
 - ESP-IDF Component Manager（用于解析 `main/idf_component.yml` 中声明的依赖）

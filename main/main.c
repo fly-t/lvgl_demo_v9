@@ -3,6 +3,20 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "ui.h"
+#include "wifi_c6.h"
+#include "esp_log.h"
+
+static const char *TAG = "app";
+
+static void wifi_start_task(void *arg)
+{
+    (void)arg;
+    esp_err_t err = wifi_c6_start("", "");
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Wi-Fi startup failed: %s", esp_err_to_name(err));
+    }
+    vTaskDelete(NULL);
+}
 
 static void eez_ui_task(void *arg)
 {
@@ -30,6 +44,11 @@ void app_main(void)
         }};
     bsp_display_start_with_config(&cfg);
     bsp_display_backlight_on();
+
+    // Start Wi-Fi in a worker task; initialization can block on the C6 SDIO link.
+    if (xTaskCreate(wifi_start_task, "wifi_start", 6144, NULL, 5, NULL) != pdPASS) {
+        ESP_LOGE(TAG, "Unable to create Wi-Fi startup task");
+    }
 
     bsp_display_lock(-1);
     ui_init();

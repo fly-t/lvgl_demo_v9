@@ -1303,6 +1303,17 @@ CONFIG_PARTITION_TABLE_MD5=y
 # end of Partition Table
 
 #
+# C6 Wi-Fi station
+#
+# default:
+CONFIG_WIFI_C6_SSID=""
+# default:
+CONFIG_WIFI_C6_PASSWORD=""
+# default:
+CONFIG_WIFI_C6_MAX_RETRIES=10
+# end of C6 Wi-Fi station
+
+#
 # Compiler options
 #
 # CONFIG_COMPILER_OPTIMIZATION_DEBUG is not set

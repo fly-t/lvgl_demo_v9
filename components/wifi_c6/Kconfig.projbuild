@@ -1,0 +1,12 @@
+menu "C6 Wi-Fi station"
+    config WIFI_C6_SSID
+        string "Wi-Fi SSID (empty starts scan-only mode)"
+        default ""
+    config WIFI_C6_PASSWORD
+        string "Wi-Fi password (empty for an open network)"
+        default ""
+    config WIFI_C6_MAX_RETRIES
+        int "Reconnect attempts after disconnection"
+        range 0 100
+        default 5
+endmenu

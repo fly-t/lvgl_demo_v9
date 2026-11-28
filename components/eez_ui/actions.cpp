@@ -30,6 +30,21 @@ struct WifiCredentials {
     char password[64];
 };
 
+/**
+ * @brief 设置wifi刷新按钮刷新状态
+ * @param  refreshing       是否刷新中
+ */
+void set_refresh_state(bool refreshing)
+{
+    if (objects.btn_refresh_wifi) {
+        if (refreshing) lv_obj_add_state(objects.btn_refresh_wifi, LV_STATE_DISABLED);
+        else lv_obj_clear_state(objects.btn_refresh_wifi, LV_STATE_DISABLED);
+    }
+    if (objects.label_refresh_wifi) {
+        lv_label_set_text(objects.label_refresh_wifi, refreshing ? "Refreshing..." : "Refresh wifi");
+    }
+}
+
 /* 声明函数 */
 void scan_task(void *);
 
@@ -115,6 +130,8 @@ void append_scan_results(void *user_data)
         ESP_LOGE(kTag, "append_scan_results: invalid pointer result=%p list=%p",
                  result, objects.panel_wifi_item_list);
         delete result;
+        /* 设置刷新状态(可以刷新) */
+        set_refresh_state(false);
         return;
     }
 
@@ -200,6 +217,7 @@ void append_scan_results(void *user_data)
         }
     }
     delete result;
+    set_refresh_state(false);
 }
 
 /**
@@ -211,6 +229,11 @@ void scan_task(void *)
     auto *result = new (std::nothrow) ScanResults{};
     if (!result) {
         ESP_LOGE(kTag, "Unable to allocate scan results");
+
+        /* 设置刷新状态(可以刷新) */
+        if (lv_async_call([](void *) { set_refresh_state(false); }, nullptr) != LV_RESULT_OK) {
+            ESP_LOGE(kTag, "scan_task: failed to restore refresh button");
+        }
         vTaskDelete(nullptr);
         return;
     }
@@ -236,9 +259,7 @@ void scan_task(void *)
     
     if (result->error != ESP_OK) {
         ESP_LOGE(kTag, "Wi-Fi scan failed: %s", esp_err_to_name(result->error));
-        delete result;
-        vTaskDelete(nullptr);
-        return;
+        result->count = 0;
     }
 
     ESP_LOGI(kTag, "Scan complete: %u network(s) found, %u printed",
@@ -255,6 +276,10 @@ void scan_task(void *)
     if (lv_async_call(append_scan_results, result) != LV_RESULT_OK) {
         ESP_LOGE(kTag, "scan_task: lv_async_call failed");
         delete result;
+        /* 设置刷新状态(可以刷新) */
+        if (lv_async_call([](void *) { set_refresh_state(false); }, nullptr) != LV_RESULT_OK) {
+            ESP_LOGE(kTag, "scan_task: failed to restore refresh button");
+        }
     }
 
     vTaskDelete(nullptr);
@@ -269,8 +294,12 @@ void scan_task(void *)
 void action_btn_refresh_wifi_clicked(lv_event_t *e)
 {
     (void)e;
+    /* 设置刷新状态(刷新中) */
+    set_refresh_state(true);
     if (xTaskCreate(scan_task, "wifi_scan", 6144, nullptr, 5, nullptr) != pdPASS) {
         ESP_LOGE(kTag, "Unable to create Wi-Fi scan task");
+        /* 设置刷新状态(可以刷新) */
+        set_refresh_state(false);
     } else {
         ESP_LOGI(kTag, "action_btn_refresh_wifi_clicked: scan task created");
     }

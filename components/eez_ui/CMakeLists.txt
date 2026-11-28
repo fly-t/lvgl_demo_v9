@@ -9,7 +9,6 @@ idf_component_register(
     INCLUDE_DIRS
         "."
     REQUIRES
-        esp_wifi_remote
         lvgl__lvgl
         wifi_c6
 )

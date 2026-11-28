@@ -22,6 +22,10 @@ struct ScanResults {
     wifi_ap_record_t records[kMaxWifiResults];
 };
 
+/**
+ * @brief 将扫描到的wifi信息做成btn追加到 `panel_wifi_item_list` 中
+ * @param  user_data        My Param doc
+ */
 void append_scan_results(void *user_data)
 {
     auto *result = static_cast<ScanResults *>(user_data);
@@ -83,6 +87,9 @@ void append_scan_results(void *user_data)
     delete result;
 }
 
+/**
+ * @brief wifi 扫描任务
+ */
 void scan_task(void *)
 {
     ESP_LOGI(kTag, "scan_task: enter");
@@ -115,6 +122,7 @@ void scan_task(void *)
                  i + 1, ssid[0] ? ssid : "<hidden>");
     }
 
+    /* 调用lvgl wifi 组件绘制函数 */
     if (lv_async_call(append_scan_results, result) != LV_RESULT_OK) {
         ESP_LOGE(kTag, "scan_task: lv_async_call failed");
         delete result;
@@ -125,6 +133,10 @@ void scan_task(void *)
 
 } // namespace
 
+/**
+ * @brief wifi刷新按钮按下后创建wifi扫描任务
+ * @param  e                My Param doc
+ */
 void action_btn_refresh_wifi_clicked(lv_event_t *e)
 {
     (void)e;

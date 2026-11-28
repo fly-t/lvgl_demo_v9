@@ -345,3 +345,9 @@ void action_btn_wifi_psd_sure(lv_event_t *e)
         delete credentials;
     }
 }
+
+
+
+void action_btn_version_clicked(lv_event_t * e){
+    
+}

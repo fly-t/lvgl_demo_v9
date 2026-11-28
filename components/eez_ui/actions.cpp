@@ -1,7 +1,11 @@
 #include "actions.h"
 #include "screens.h"
 
+#include "esp_app_desc.h"
+#include "esp_log.h"
 
+constexpr const char *TAG = "lvgl_actions";
+    
 /**
  * @brief 点击5次按钮显示开发者模式
  * @param  e                My Param doc
@@ -21,4 +25,8 @@ void action_btn_version_clicked(lv_event_t *e)
             lv_obj_clear_flag(objects.line_dev, LV_OBJ_FLAG_HIDDEN);
         }
     }
+    
+    const esp_app_desc_t *app_desc = esp_app_get_description();
+    ESP_LOGI(TAG, "Firmware version: %s", app_desc->version);
+    lv_label_set_text_fmt(objects.lab_version, "  Ver_%s", app_desc->version);
 }

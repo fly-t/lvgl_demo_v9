@@ -12,4 +12,5 @@ idf_component_register(
     REQUIRES
         lvgl__lvgl
         wifi_c6
+        esp_app_format
 )

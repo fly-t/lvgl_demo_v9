@@ -13,7 +13,7 @@
 objects_t objects;
 
 static const char *screen_names[] = { "Main", "WIFI", "System" };
-static const char *object_names[] = { "main", "wifi", "system", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_light", "obj4", "btn_dev", "line_dev", "btn_version", "obj5", "obj6", "obj7", "obj8", "obj9", "panl_wifi_list", "obj10", "obj11", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj12", "btn_refresh_wifi", "label_refresh_wifi", "obj13", "keyboard" };
+static const char *object_names[] = { "main", "wifi", "system", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_light", "obj4", "btn_dev", "line_dev", "btn_version", "lab_version", "obj5", "obj6", "obj7", "obj8", "obj9", "panl_wifi_list", "obj10", "obj11", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj12", "btn_refresh_wifi", "label_refresh_wifi", "obj13", "keyboard" };
 
 //
 // Event handlers
@@ -425,11 +425,13 @@ void create_screen_main() {
                                     lv_label_set_text(obj, "");
                                 }
                                 {
+                                    // lab_version
                                     lv_obj_t *obj = lv_label_create(parent_obj);
+                                    objects.lab_version = obj;
                                     lv_obj_set_pos(obj, 0, 0);
                                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                                     lv_obj_set_style_align(obj, LV_ALIGN_LEFT_MID, LV_PART_MAIN | LV_STATE_DEFAULT);
-                                    lv_label_set_text_static(obj, "  Ver_1.0.1");
+                                    lv_label_set_text_static(obj, "  Version");
                                 }
                             }
                         }

@@ -23,6 +23,30 @@ struct ScanResults {
 };
 
 /**
+ * @brief 点击wifi ssid 按钮后显示键盘, 密码输入框
+ * @brief 设置选中的ssid名字并调整 wifi 列表高度 
+ * @brief 清空密码输入框
+ * @param  event            My Param doc
+ */
+void wifi_item_clicked(lv_event_t *event)
+{
+    lv_obj_t *button = static_cast<lv_obj_t *>(lv_event_get_target(event));
+    const char *ssid = static_cast<const char *>(lv_obj_get_user_data(button));
+    ESP_LOGI(kTag, "wifi_item_clicked: ssid=%s", ssid ? ssid : "<null>");
+    if (!ssid || !objects.lab_wifi_ssid || !objects.keyboard ||
+        !objects.panel_input_wifi_psd || !objects.panl_wifi_list) {
+        ESP_LOGE(kTag, "wifi_item_clicked: required object or SSID is null");
+        return;
+    }
+
+    lv_label_set_text(objects.lab_wifi_ssid, ssid);
+    lv_textarea_set_text(objects.textarea_wifi_psd, "");
+    lv_obj_clear_flag(objects.keyboard, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_clear_flag(objects.panel_input_wifi_psd, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_height(objects.panl_wifi_list, 400);
+}
+
+/**
  * @brief 将扫描到的wifi信息做成btn追加到 `panel_wifi_item_list` 中
  * @param  user_data        My Param doc
  */
@@ -64,6 +88,21 @@ void append_scan_results(void *user_data)
         lv_obj_set_style_layout(button, LV_LAYOUT_FLEX, LV_PART_MAIN);
         lv_obj_set_style_flex_flow(button, LV_FLEX_FLOW_ROW, LV_PART_MAIN);
         lv_obj_set_style_flex_track_place(button, LV_FLEX_ALIGN_CENTER, LV_PART_MAIN);
+        
+        /* 这段代码为每个 Wi‑Fi 按钮单独分配一份 SSID 字符串 */
+        char *button_ssid = new (std::nothrow) char[std::strlen(ssid) + 1];
+        if (!button_ssid) {
+            lv_obj_delete(button);
+            continue;
+        }
+        std::strcpy(button_ssid, ssid);
+        lv_obj_set_user_data(button, button_ssid);
+        /* 增加按钮点击回调函数 */
+        lv_obj_add_event_cb(button, wifi_item_clicked, LV_EVENT_CLICKED, nullptr);
+        lv_obj_add_event_cb(button, [](lv_event_t *event) {
+            auto *button = static_cast<lv_obj_t *>(lv_event_get_target(event));
+            delete[] static_cast<char *>(lv_obj_get_user_data(button));
+        }, LV_EVENT_DELETE, nullptr);
 
         /* 创建ssid标签 */
         lv_obj_t *label = lv_label_create(button);

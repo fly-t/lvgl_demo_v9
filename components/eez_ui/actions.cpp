@@ -2,6 +2,7 @@
 #include "screens.h"
 
 #include <cstring>
+#include <cstdio>
 #include <new>
 
 #include "esp_log.h"
@@ -21,6 +22,7 @@ struct ScanResults {
     uint16_t count;
     wifi_ap_record_t records[kMaxWifiResults];
     char connected_ssid[33];
+    char connected_ip[16];
 };
 
 struct WifiCredentials {
@@ -177,6 +179,14 @@ void append_scan_results(void *user_data)
                 lv_label_set_text(ok, LV_SYMBOL_OK);
                 lv_obj_set_style_text_color(ok, lv_color_black(), LV_PART_MAIN);
             }
+            /* 追加ip地址文字 */
+            if (result->connected_ip[0]) {
+                lv_obj_t *ip = lv_label_create(button);
+                if (ip) {
+                    lv_label_set_text_fmt(ip, "  [ %s ]", result->connected_ip);
+                    lv_obj_set_style_text_color(ip, lv_color_hex(0x808080), LV_PART_MAIN);
+                }
+            }
         }
 
         /* 追加分隔线 */
@@ -209,6 +219,12 @@ void scan_task(void *)
         result->connected_ssid, sizeof(result->connected_ssid));
     if (connected_err == ESP_OK) {
         ESP_LOGI(kTag, "scan_task: already connected to %s", result->connected_ssid);
+        esp_netif_ip_info_t ip_info;
+        if (wifi_c6_get_ip_info(&ip_info) == ESP_OK) {
+            snprintf(result->connected_ip, sizeof(result->connected_ip), IPSTR,
+                     IP2STR(&ip_info.ip));
+            ESP_LOGI(kTag, "scan_task: connected IP=%s", result->connected_ip);
+        }
     } else {
         ESP_LOGW(kTag, "scan_task: connected SSID unavailable: %s",
                  esp_err_to_name(connected_err));

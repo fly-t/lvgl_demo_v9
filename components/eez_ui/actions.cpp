@@ -27,12 +27,48 @@ struct WifiCredentials {
     char password[64];
 };
 
+
+/* 展示wifi连接列表(隐藏键盘和密码输入框) */
+void show_wifi_list(void *)
+{
+    if (objects.panel_input_wifi_psd) {
+        lv_obj_add_flag(objects.panel_input_wifi_psd, LV_OBJ_FLAG_HIDDEN);
+    }
+    if (objects.panl_wifi_list) {
+        lv_obj_set_height(objects.panl_wifi_list, 800);
+    }
+    if (objects.keyboard) {
+        lv_obj_add_flag(objects.keyboard, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+
+/**
+ * @brief wifi连接任务
+ * @brief 连接成功后隐藏密码输入框和键盘
+ * @param  arg              My Param doc
+ */
 void connect_task(void *arg)
 {
     auto *credentials = static_cast<WifiCredentials *>(arg);
     ESP_LOGI(kTag, "connect_task: connecting to SSID=\"%s\"", credentials->ssid);
     esp_err_t err = wifi_c6_connect_to(credentials->ssid, credentials->password);
     ESP_LOGI(kTag, "connect_task: result=%s", esp_err_to_name(err));
+    
+    /* 连接wifi成功后隐藏密码界面和键盘 */
+    if (err == ESP_OK) {
+        esp_netif_ip_info_t ip_info;
+        for (int i = 0; i < 60; ++i) {
+            vTaskDelay(pdMS_TO_TICKS(500));
+            if (wifi_c6_get_ip_info(&ip_info) == ESP_OK) {
+                ESP_LOGI(kTag, "connect_task: connected, updating UI");
+                if (lv_async_call(show_wifi_list, nullptr) != LV_RESULT_OK) {
+                    ESP_LOGE(kTag, "connect_task: failed to queue UI update");
+                }
+                break;
+            }
+        }
+    }
     delete credentials;
     vTaskDelete(nullptr);
 }
@@ -203,7 +239,7 @@ void action_btn_refresh_wifi_clicked(lv_event_t *e)
 
 
 /**
- * @brief 连接按钮点击后连接对应wifi
+ * @brief 连接按钮点击后创建连接任务连接对应wifi
  * @param  e                My Param doc
  */
 void action_btn_wifi_psd_sure(lv_event_t *e)

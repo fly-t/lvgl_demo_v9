@@ -9,6 +9,7 @@
 #include "freertos/semphr.h"
 #include "freertos/event_groups.h"
 #include "nvs_flash.h"
+#include "nvs.h"
 #include "sdkconfig.h"
 
 static const char *TAG = "wifi_c6";
@@ -24,6 +25,7 @@ static bool s_switching;
 static bool s_has_config;
 static char s_connected_ssid[33];
 static char s_configured_ssid[33];
+static char s_configured_password[64];
 static EventGroupHandle_t s_events;
 #define WIFI_STOPPED_BIT BIT0
 
@@ -36,9 +38,25 @@ static void connect_locked(void)
     }
 }
 
+static esp_err_t save_credentials(const char *ssid, const char *password)
+{
+    nvs_handle_t handle;
+    esp_err_t err = nvs_open("wifi_c6", NVS_READWRITE, &handle);
+    if (err == ESP_OK) {
+        err = nvs_set_str(handle, "ssid", ssid);
+        if (err == ESP_OK) err = nvs_set_str(handle, "password", password);
+        if (err == ESP_OK) err = nvs_commit(handle);
+        nvs_close(handle);
+    }
+    return err;
+}
+
 static void wifi_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     (void)arg;
+    bool persist_credentials = false;
+    char save_ssid[33] = {0};
+    char save_password[64] = {0};
     xSemaphoreTake(s_lock, portMAX_DELAY);
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
         if (s_want_connection) {
@@ -66,6 +84,9 @@ static void wifi_event(void *arg, esp_event_base_t base, int32_t id, void *data)
             s_has_ip = true;
             s_retries = 0;
             memcpy(s_connected_ssid, s_configured_ssid, sizeof(s_connected_ssid));
+            memcpy(save_ssid, s_configured_ssid, sizeof(save_ssid));
+            memcpy(save_password, s_configured_password, sizeof(save_password));
+            persist_credentials = true;
             ESP_LOGI(TAG, "IPv4: " IPSTR, IP2STR(&event->ip_info.ip));
         }
     } else if ((base == IP_EVENT && id == IP_EVENT_STA_LOST_IP) ||
@@ -76,12 +97,41 @@ static void wifi_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         }
     }
     xSemaphoreGive(s_lock);
+    if (persist_credentials) {
+        esp_err_t save_err = save_credentials(save_ssid, save_password);
+        if (save_err != ESP_OK) {
+            ESP_LOGE(TAG, "Save Wi-Fi credentials failed: %s", esp_err_to_name(save_err));
+        }
+    }
 }
 
 esp_err_t wifi_c6_start(const char *ssid, const char *password)
 {
     if (!ssid || !password) {
         return ESP_ERR_INVALID_ARG;
+    }
+    esp_err_t err = nvs_flash_init();
+    /* Do not erase shared NVS automatically: it may hold other application data. */
+    if (err != ESP_OK) {
+        return err;
+    }
+    char saved_ssid[33] = {0};
+    char saved_password[64] = {0};
+    nvs_handle_t nvs_handle;
+    if (nvs_open("wifi_c6", NVS_READONLY, &nvs_handle) == ESP_OK) {
+        size_t saved_ssid_len = sizeof(saved_ssid);
+        size_t saved_password_len = sizeof(saved_password);
+        if (nvs_get_str(nvs_handle, "ssid", saved_ssid, &saved_ssid_len) != ESP_OK ||
+            nvs_get_str(nvs_handle, "password", saved_password, &saved_password_len) != ESP_OK) {
+            saved_ssid[0] = '\0';
+            saved_password[0] = '\0';
+        }
+        nvs_close(nvs_handle);
+    }
+    if (saved_ssid[0]) {
+        ssid = saved_ssid;
+        password = saved_password;
+        ESP_LOGI(TAG, "Using saved Wi-Fi credentials for SSID: %s", ssid);
     }
     size_t ssid_len = strlen(ssid);
     size_t password_len = strlen(password);
@@ -104,11 +154,6 @@ esp_err_t wifi_c6_start(const char *ssid, const char *password)
     bool wifi_initialized = false;
     esp_event_handler_instance_t wifi_handler = NULL;
     esp_event_handler_instance_t ip_handler = NULL;
-    esp_err_t err = nvs_flash_init();
-    /* Do not erase shared NVS automatically: it may hold other application data. */
-    if (err != ESP_OK) {
-        goto fail;
-    }
     err = esp_netif_init();
     if (err != ESP_OK) {
         goto fail;
@@ -158,6 +203,10 @@ esp_err_t wifi_c6_start(const char *ssid, const char *password)
     xSemaphoreTake(s_lock, portMAX_DELAY);
     s_has_config = ssid_len > 0;
     s_want_connection = s_has_config;
+    if (s_has_config) {
+        memcpy(s_configured_ssid, ssid, ssid_len + 1);
+        memcpy(s_configured_password, password, password_len + 1);
+    }
     xSemaphoreGive(s_lock);
     err = esp_wifi_start();
     if (err != ESP_OK) {
@@ -375,6 +424,7 @@ esp_err_t wifi_c6_connect_to(const char *ssid, const char *password)
     s_retries = 0;
     if (s_has_config) {
         memcpy(s_configured_ssid, ssid, strlen(ssid) + 1);
+        memcpy(s_configured_password, password, strlen(password) + 1);
     }
     xSemaphoreGive(s_lock);
     if (err == ESP_OK) {

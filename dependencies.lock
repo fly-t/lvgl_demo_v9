@@ -513,6 +513,6 @@ direct_dependencies:
 - waveshare/esp_lcd_ili9881c
 - waveshare/esp_lcd_jd9365
 - waveshare/esp_lcd_ota7290b
-manifest_hash: 9e5fbeb55a7a48922e5b28816e9e61c9d44e19b3b42dc522be168d24823f396c
+manifest_hash: 180ea3556a36851fa973cfe8c7ab841f7da130b32f5c1fca427c85d3bbe2e29d
 target: esp32p4
 version: 3.0.0

@@ -28,57 +28,8 @@ struct WifiCredentials {
     char password[64];
 };
 
-/**
- * @brief wifi 扫描任务
- */
-void scan_task(void *)
-{
-    ESP_LOGI(kTag, "scan_task: enter");
-    auto *result = new (std::nothrow) ScanResults{};
-    if (!result) {
-        ESP_LOGE(kTag, "Unable to allocate scan results");
-        vTaskDelete(nullptr);
-        return;
-    }
-    uint16_t total = 0;
-    esp_err_t connected_err = wifi_c6_get_connected_ssid(
-        result->connected_ssid, sizeof(result->connected_ssid));
-    if (connected_err == ESP_OK) {
-        ESP_LOGI(kTag, "scan_task: already connected to %s", result->connected_ssid);
-    } else {
-        ESP_LOGW(kTag, "scan_task: connected SSID unavailable: %s",
-                 esp_err_to_name(connected_err));
-    }
-
-    /* 调用 wifi 扫描 */
-    result->error = wifi_c6_scan(result->records, kMaxWifiResults,
-                                 &result->count, &total);
-    
-    if (result->error != ESP_OK) {
-        ESP_LOGE(kTag, "Wi-Fi scan failed: %s", esp_err_to_name(result->error));
-        delete result;
-        vTaskDelete(nullptr);
-        return;
-    }
-
-    ESP_LOGI(kTag, "Scan complete: %u network(s) found, %u printed",
-             total, result->count);
-    for (uint16_t i = 0; i < result->count; ++i) {
-        const wifi_ap_record_t &ap = result->records[i];
-        char ssid[sizeof(ap.ssid) + 1] = {};
-        memcpy(ssid, ap.ssid, sizeof(ap.ssid));
-        ESP_LOGI(kTag, "[%u] SSID=\"%s\"",
-                 i + 1, ssid[0] ? ssid : "<hidden>");
-    }
-
-    /* 调用lvgl wifi 组件绘制函数 */
-    if (lv_async_call(append_scan_results, result) != LV_RESULT_OK) {
-        ESP_LOGE(kTag, "scan_task: lv_async_call failed");
-        delete result;
-    }
-
-    vTaskDelete(nullptr);
-}
+/* 声明函数 */
+void scan_task(void *);
 
 void show_wifi_list(void *)
 {
@@ -241,6 +192,57 @@ void append_scan_results(void *user_data)
     delete result;
 }
 
+/**
+ * @brief wifi 扫描任务
+ */
+void scan_task(void *)
+{
+    ESP_LOGI(kTag, "scan_task: enter");
+    auto *result = new (std::nothrow) ScanResults{};
+    if (!result) {
+        ESP_LOGE(kTag, "Unable to allocate scan results");
+        vTaskDelete(nullptr);
+        return;
+    }
+    uint16_t total = 0;
+    esp_err_t connected_err = wifi_c6_get_connected_ssid(
+        result->connected_ssid, sizeof(result->connected_ssid));
+    if (connected_err == ESP_OK) {
+        ESP_LOGI(kTag, "scan_task: already connected to %s", result->connected_ssid);
+    } else {
+        ESP_LOGW(kTag, "scan_task: connected SSID unavailable: %s",
+                 esp_err_to_name(connected_err));
+    }
+
+    /* 调用 wifi 扫描 */
+    result->error = wifi_c6_scan(result->records, kMaxWifiResults,
+                                 &result->count, &total);
+    
+    if (result->error != ESP_OK) {
+        ESP_LOGE(kTag, "Wi-Fi scan failed: %s", esp_err_to_name(result->error));
+        delete result;
+        vTaskDelete(nullptr);
+        return;
+    }
+
+    ESP_LOGI(kTag, "Scan complete: %u network(s) found, %u printed",
+             total, result->count);
+    for (uint16_t i = 0; i < result->count; ++i) {
+        const wifi_ap_record_t &ap = result->records[i];
+        char ssid[sizeof(ap.ssid) + 1] = {};
+        memcpy(ssid, ap.ssid, sizeof(ap.ssid));
+        ESP_LOGI(kTag, "[%u] SSID=\"%s\"",
+                 i + 1, ssid[0] ? ssid : "<hidden>");
+    }
+
+    /* 调用lvgl wifi 组件绘制函数 */
+    if (lv_async_call(append_scan_results, result) != LV_RESULT_OK) {
+        ESP_LOGE(kTag, "scan_task: lv_async_call failed");
+        delete result;
+    }
+
+    vTaskDelete(nullptr);
+}
 
 } // namespace
 

@@ -185,3 +185,8 @@ void action_btn_refresh_wifi_clicked(lv_event_t *e)
         ESP_LOGI(kTag, "action_btn_refresh_wifi_clicked: scan task created");
     }
 }
+
+
+void action_btn_wifi_psd_sure(lv_event_t * e){
+    
+}

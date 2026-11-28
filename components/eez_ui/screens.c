@@ -13,7 +13,7 @@
 objects_t objects;
 
 static const char *screen_names[] = { "Main", "WIFI" };
-static const char *object_names[] = { "main", "wifi", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_light", "obj4", "obj5", "obj6", "panl_wifi_list", "obj7", "obj8", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "obj9", "btn_refresh_wifi", "label_refresh_wifi", "obj10", "keyboard" };
+static const char *object_names[] = { "main", "wifi", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_light", "obj4", "obj5", "obj6", "panl_wifi_list", "obj7", "obj8", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj9", "btn_refresh_wifi", "label_refresh_wifi", "obj10", "keyboard" };
 
 //
 // Event handlers
@@ -29,6 +29,17 @@ static void event_handler_cb_main_btn_wlan(lv_event_t *e) {
     if (event == LV_EVENT_CLICKED) {
         e->user_data = (void *)0;
         flowPropagateValueLVGLEvent(flowState, 8, 0, e);
+    }
+}
+
+static void event_handler_cb_wifi_btn_wifi_psd_sure(lv_event_t *e) {
+    lv_event_code_t event = lv_event_get_code(e);
+    void *flowState = lv_event_get_user_data(e);
+    (void)flowState;
+    
+    if (event == LV_EVENT_CLICKED) {
+        e->user_data = (void *)0;
+        action_btn_wifi_psd_sure(e);
     }
 }
 
@@ -438,7 +449,6 @@ void create_screen_wifi() {
             lv_obj_set_style_pad_right(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_pad_bottom(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_border_width(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-            lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
             lv_obj_set_style_bg_color(obj, lv_color_hex(0xcdcdcd), LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_bg_opa(obj, 160, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_radius(obj, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -475,9 +485,12 @@ void create_screen_wifi() {
                             lv_textarea_set_password_mode(obj, true);
                         }
                         {
+                            // btn_wifi_psd_sure
                             lv_obj_t *obj = lv_button_create(parent_obj);
+                            objects.btn_wifi_psd_sure = obj;
                             lv_obj_set_pos(obj, 113, 152);
                             lv_obj_set_size(obj, 100, 50);
+                            lv_obj_add_event_cb(obj, event_handler_cb_wifi_btn_wifi_psd_sure, LV_EVENT_ALL, flowState);
                             {
                                 lv_obj_t *parent_obj = obj;
                                 {

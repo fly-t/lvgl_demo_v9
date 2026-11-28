@@ -33,8 +33,6 @@ static void eez_ui_task(void *arg)
 
 void app_main(void)
 {
-    
-
     bsp_display_cfg_t cfg = {
         .lv_adapter_cfg = ESP_LV_ADAPTER_DEFAULT_CONFIG(),
         .rotation = ESP_LV_ADAPTER_ROTATE_90,

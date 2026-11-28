@@ -5,6 +5,7 @@
 #include "ui.h"
 #include "wifi_c6.h"
 #include "esp_log.h"
+#include "esp_app_desc.h"
 
 static const char *TAG = "app";
 
@@ -32,6 +33,8 @@ static void eez_ui_task(void *arg)
 
 void app_main(void)
 {
+    const esp_app_desc_t *app_desc = esp_app_get_description();
+    ESP_LOGI(TAG, "Firmware version: %s", app_desc->version);
 
     bsp_display_cfg_t cfg = {
         .lv_adapter_cfg = ESP_LV_ADAPTER_DEFAULT_CONFIG(),

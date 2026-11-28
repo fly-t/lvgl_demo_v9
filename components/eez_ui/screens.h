@@ -32,17 +32,14 @@ typedef struct _objects_t {
     lv_obj_t *panl_wifi_list;
     lv_obj_t *obj7;
     lv_obj_t *panel_wifi_item_list;
-    lv_obj_t *btn_wlan_item;
-    lv_obj_t *obj8;
     lv_obj_t *panel_input_wifi_psd;
     lv_obj_t *lab_wifi_ssid;
     lv_obj_t *textarea_wifi_psd;
-    lv_obj_t *obj9;
+    lv_obj_t *obj8;
     lv_obj_t *btn_refresh_wifi;
     lv_obj_t *label_refresh_wifi;
-    lv_obj_t *obj10;
+    lv_obj_t *obj9;
     lv_obj_t *keyboard;
-    lv_obj_t *obj11;
 } objects_t;
 
 extern objects_t objects;

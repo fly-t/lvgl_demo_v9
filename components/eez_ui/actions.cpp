@@ -25,34 +25,21 @@ struct ScanResults {
 void append_scan_results(void *user_data)
 {
     auto *result = static_cast<ScanResults *>(user_data);
-    if (!result || !objects.panel_wifi_item_list || !objects.btn_wlan_item) {
+    if (!result || !objects.panel_wifi_item_list) {
+        ESP_LOGE(kTag, "append_scan_results: invalid pointer result=%p list=%p",
+                 result, objects.panel_wifi_item_list);
         delete result;
         return;
     }
 
+    /* 删除掉之前的旧的wifi对象 */
     lv_obj_t *list = objects.panel_wifi_item_list;
-    lv_obj_t *template_button = objects.btn_wlan_item;
     uint32_t child_count = lv_obj_get_child_count(list);
-    int32_t insert_index = child_count;
-
-    // Remove dynamic scan rows from the previous refresh, preserving the
-    // generated template row and its divider.
-    for (int32_t i = static_cast<int32_t>(child_count) - 1; i >= 0; --i) {
-        lv_obj_t *child = lv_obj_get_child(list, i);
-        if (child != template_button && child != objects.obj8) {
-            lv_obj_delete(child);
-        }
+    while (child_count > 0) {
+        lv_obj_delete(lv_obj_get_child(list, --child_count));
     }
 
-    child_count = lv_obj_get_child_count(list);
-    for (uint32_t i = 0; i < child_count; ++i) {
-        if (lv_obj_get_child(list, i) == template_button) {
-            insert_index = static_cast<int32_t>(i) + 1;
-        } else if (lv_obj_get_child(list, i) == objects.obj8) {
-            insert_index = static_cast<int32_t>(i);
-        }
-    }
-
+    /* 遍历扫描到的wifi对象 */
     for (uint16_t i = 0; i < result->count; ++i) {
         const wifi_ap_record_t &ap = result->records[i];
         char ssid[sizeof(ap.ssid) + 1] = {};
@@ -61,36 +48,44 @@ void append_scan_results(void *user_data)
             std::strcpy(ssid, "<hidden>");
         }
 
+        /* 创建按钮 */
         lv_obj_t *button = lv_button_create(list);
         if (!button) {
+            ESP_LOGE(kTag, "append_scan_results: button creation failed at row %u", i);
             continue;
         }
-        lv_obj_set_size(button,
-                        lv_obj_get_width(template_button),
-                        lv_obj_get_height(template_button));
+        lv_obj_set_size(button, lv_pct(100), 50);
         lv_obj_set_style_shadow_opa(button, 0, LV_PART_MAIN);
-        lv_obj_set_style_radius(button,
-                                lv_obj_get_style_radius(template_button, LV_PART_MAIN),
-                                LV_PART_MAIN);
-        lv_obj_set_style_text_color(button,
-                                    lv_obj_get_style_text_color(template_button, LV_PART_MAIN),
-                                    LV_PART_MAIN);
-        lv_obj_set_style_bg_color(button,
-                                  lv_obj_get_style_bg_color(template_button, LV_PART_MAIN),
-                                  LV_PART_MAIN);
+        lv_obj_set_style_bg_color(button, lv_color_white(), LV_PART_MAIN);
         lv_obj_set_style_layout(button, LV_LAYOUT_FLEX, LV_PART_MAIN);
         lv_obj_set_style_flex_flow(button, LV_FLEX_FLOW_ROW, LV_PART_MAIN);
         lv_obj_set_style_flex_track_place(button, LV_FLEX_ALIGN_CENTER, LV_PART_MAIN);
-        lv_obj_move_to_index(button, insert_index++);
 
+        /* 创建ssid标签 */
         lv_obj_t *label = lv_label_create(button);
+        if (!label) {
+            ESP_LOGE(kTag, "append_scan_results: label creation failed at row %u", i);
+            continue;
+        }
+        lv_obj_set_style_text_color(label, lv_color_black(), LV_PART_MAIN);
         lv_label_set_text_fmt(label, "  %s", ssid);
+
+        /* 追加分隔线 */
+        if (i + 1 < result->count) {
+            lv_obj_t *line = lv_obj_create(list);
+            lv_obj_set_size(line, lv_pct(100), 1);
+            lv_obj_set_style_bg_color(line, lv_color_hex(0xD0D0D0), LV_PART_MAIN);
+            lv_obj_set_style_bg_opa(line, LV_OPA_COVER, LV_PART_MAIN);
+            lv_obj_set_style_border_width(line, 0, LV_PART_MAIN);
+            lv_obj_set_style_pad_all(line, 0, LV_PART_MAIN);
+        }
     }
     delete result;
 }
 
 void scan_task(void *)
 {
+    ESP_LOGI(kTag, "scan_task: enter");
     auto *result = new (std::nothrow) ScanResults{};
     if (!result) {
         ESP_LOGE(kTag, "Unable to allocate scan results");
@@ -99,9 +94,10 @@ void scan_task(void *)
     }
     uint16_t total = 0;
 
-    ESP_LOGI(kTag, "Starting Wi-Fi scan");
+    /* 调用 wifi 扫描 */
     result->error = wifi_c6_scan(result->records, kMaxWifiResults,
                                  &result->count, &total);
+    
     if (result->error != ESP_OK) {
         ESP_LOGE(kTag, "Wi-Fi scan failed: %s", esp_err_to_name(result->error));
         delete result;
@@ -120,6 +116,7 @@ void scan_task(void *)
     }
 
     if (lv_async_call(append_scan_results, result) != LV_RESULT_OK) {
+        ESP_LOGE(kTag, "scan_task: lv_async_call failed");
         delete result;
     }
 
@@ -133,5 +130,7 @@ void action_btn_refresh_wifi_clicked(lv_event_t *e)
     (void)e;
     if (xTaskCreate(scan_task, "wifi_scan", 6144, nullptr, 5, nullptr) != pdPASS) {
         ESP_LOGE(kTag, "Unable to create Wi-Fi scan task");
+    } else {
+        ESP_LOGI(kTag, "action_btn_refresh_wifi_clicked: scan task created");
     }
 }

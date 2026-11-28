@@ -1,67 +1,29 @@
-# EEZ UI 工程接入记录
+# EEZ UI 组件说明
 
-本目录包含从 EEZ Studio 导出的 LVGL UI 和 EEZ Flow 运行时代码。当前工程使用 ESP-IDF、LVGL 9 和 Waveshare ESP32-P4 BSP。
+本目录包含 EEZ Studio 导出的 LVGL UI、EEZ Flow 运行时代码，以及项目自定义的页面动作。工程基于 ESP-IDF、LVGL 9 和 Waveshare ESP32-P4 BSP。
 
-## 本次移植修改
+## 文件职责
 
-1. **注册为 ESP-IDF 组件**
-   - `CMakeLists.txt` 使用 `idf_component_register()` 注册 EEZ Flow、UI、页面、样式、图片和动作源文件。
-   - 组件通过 `REQUIRES lvgl__lvgl` 声明对工程 LVGL 组件的依赖。
+- `screens.c`、`screens.h`、`ui.c`、`ui.h`、`styles.c`、`styles.h`、`images.c`、`images.h`、`eez-flow.cpp`、`eez-flow.h` 等文件由 EEZ Studio 生成。重新导出界面时可能被覆盖；项目自定义逻辑不要写入这些文件。
+- `actions.h` 声明供生成界面调用的动作回调。
+- `screen_wifi_action.cpp` 放置 Wi-Fi 页面动作，包括扫描列表、刷新状态、Wi-Fi 项选择和连接。
+- `actions.cpp` 放置其他页面动作；当前包含版本按钮连续点击五次后显示开发者入口的逻辑。
+- `CMakeLists.txt` 将生成文件和自定义动作文件注册为 `eez_ui` ESP-IDF 组件，并声明 `lvgl__lvgl`、`wifi_c6` 依赖。
 
-    ```c
-    idf_component_register(
-        SRCS
-            "eez-flow.cpp"
-            "ui.c"
-            "screens.c"
-            "styles.c"
-            "images.c"
-            "actions.cpp"
-        INCLUDE_DIRS
-            "."
-        REQUIRES
-            lvgl__lvgl
-    )
-    ```
+按页面拆分自定义动作时，新增的 `.c` 或 `.cpp` 文件必须加入 `CMakeLists.txt` 的 `SRCS`。不要在另一个 `.cpp` 文件中 `#include` 实现文件；跨文件调用通过头文件中的函数声明和组件构建链接完成。
 
-2. **加入主程序依赖**
-   - `main/CMakeLists.txt` 将 `eez_ui` 加入主组件的 `REQUIRES`，使主程序可以包含并调用 `ui.h` 中的接口。
+## UI 启动与周期更新
 
-    ```c
-        idf_component_register(
-        SRCS main.c
-        INCLUDE_DIRS .
-        REQUIRES lvgl__lvgl esp32_p4_platform eez_ui)
+主程序初始化 BSP 显示和背光后，在显示锁保护下调用 `ui_init()`。随后由周期任务调用 `ui_tick()`；它驱动 EEZ Flow 并更新当前页面。UI 与 LVGL 的操作需遵守 BSP 显示锁和 LVGL 线程约定。
 
-        idf_component_get_property(LVGL_LIB lvgl__lvgl COMPONENT_LIB)
-        target_compile_options(
-            ${LVGL_LIB} 
-            PRIVATE
-                -DLV_LVGL_H_INCLUDE_SIMPLE
-        )
-    ```
+## 重新导出 UI
 
-
-3. **启动 EEZ 界面**
-   - BSP 初始化显示设备和背光后，主程序在 `bsp_display_lock()` 保护下调用 `ui_init()`。
-   - `ui_init()` 初始化 EEZ Flow 运行时；当前生成代码的初始页面和对象由 EEZ 导出文件管理。
- - 
-4. **周期驱动 EEZ Flow**
-   - 主程序创建 `eez_ui` FreeRTOS 任务，每 20 ms 获取显示锁并调用 `ui_tick()`。
-   - `ui_tick()` 调用 `eez_flow_tick()`，并更新当前页面的周期逻辑。
-   - EEZ UI 与 LVGL 的操作在 BSP 显示锁内执行。
-5. **替换演示界面**
-   - 移除了启动时调用的 `lv_demo_widgets()`，设备启动后显示 EEZ 导出的 UI。
-
-## 重新生成 UI 时
-
-从 EEZ Studio 导出代码到本目录时，请保留 ESP-IDF 组件结构，并确认生成文件仍提供 `ui_init()` 和 `ui_tick()` 接口。若新导出的界面加入图片、字体、动作或其他 Flow 扩展，也要把对应源码和依赖加入 `CMakeLists.txt`。
+从 EEZ Studio 导出代码后，保留 ESP-IDF 组件结构和自定义动作文件。确认导出代码仍提供 `ui_init()`、`ui_tick()`，并检查新增的字体、图片、动作和 Flow 依赖是否已加入 `CMakeLists.txt`。自定义动作应继续放在 `screen_<页面>_action.cpp` 等非生成文件中。
 
 ## 构建
 
-在 ESP-IDF 环境已启用的终端中，从工程根目录运行：
+在已配置 ESP-IDF 环境的终端中，从工程根目录运行：
 
 ```sh
 idf.py build
 ```
-

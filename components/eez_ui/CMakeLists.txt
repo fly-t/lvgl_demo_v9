@@ -6,6 +6,7 @@ idf_component_register(
         "styles.c"
         "images.c"
         "actions.cpp"
+        "screen_wifi_action.cpp"
     INCLUDE_DIRS
         "."
     REQUIRES

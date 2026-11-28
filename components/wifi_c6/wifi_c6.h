@@ -28,6 +28,8 @@ esp_err_t wifi_c6_connect(void);
 esp_err_t wifi_c6_disconnect(void);
 /* Returns ESP_ERR_INVALID_STATE until an IPv4 address has been acquired. */
 esp_err_t wifi_c6_get_ip_info(esp_netif_ip_info_t *info);
+/* Copy the currently connected SSID; returns ESP_ERR_INVALID_STATE when offline. */
+esp_err_t wifi_c6_get_connected_ssid(char *ssid, size_t capacity);
 
 /* Blocking scan; call from a worker task, never from LVGL or an event handler.
  * Start Wi-Fi first. Rejected while connecting or another scan is running.

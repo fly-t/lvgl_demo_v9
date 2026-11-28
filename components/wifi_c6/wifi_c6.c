@@ -22,6 +22,8 @@ static bool s_scanning;
 static bool s_retry_after_scan;
 static bool s_switching;
 static bool s_has_config;
+static char s_connected_ssid[33];
+static char s_configured_ssid[33];
 static EventGroupHandle_t s_events;
 #define WIFI_STOPPED_BIT BIT0
 
@@ -45,6 +47,7 @@ static void wifi_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         const wifi_event_sta_disconnected_t *event = data;
         s_has_ip = false;
+        s_connected_ssid[0] = '\0';
         ESP_LOGW(TAG, "Disconnected, reason=%u", event->reason);
         if (s_scanning) {
             s_retry_after_scan = s_want_connection;
@@ -62,6 +65,7 @@ static void wifi_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         if (event->esp_netif == s_netif && s_want_connection) {
             s_has_ip = true;
             s_retries = 0;
+            memcpy(s_connected_ssid, s_configured_ssid, sizeof(s_connected_ssid));
             ESP_LOGI(TAG, "IPv4: " IPSTR, IP2STR(&event->ip_info.ip));
         }
     } else if ((base == IP_EVENT && id == IP_EVENT_STA_LOST_IP) ||
@@ -242,6 +246,24 @@ esp_err_t wifi_c6_get_ip_info(esp_netif_ip_info_t *info)
     return err;
 }
 
+esp_err_t wifi_c6_get_connected_ssid(char *ssid, size_t capacity)
+{
+    if (!ssid || capacity ==0) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    ssid[0] = '\0';
+    if (!s_lock) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    esp_err_t err = s_connected_ssid[0] ? ESP_OK : ESP_ERR_INVALID_STATE;
+    if (err == ESP_OK) {
+        memcpy(ssid, s_connected_ssid, strlen(s_connected_ssid) + 1);
+    }
+    xSemaphoreGive(s_lock);
+    return err;
+}
+
 esp_err_t wifi_c6_scan(wifi_ap_record_t *records, uint16_t capacity,
                        uint16_t *count, uint16_t *total)
 {
@@ -323,6 +345,7 @@ esp_err_t wifi_c6_connect_to(const char *ssid, const char *password)
     s_switching = true;
     s_want_connection = false;
     s_has_ip = false;
+    s_connected_ssid[0] = '\0';
     xEventGroupClearBits(s_events, WIFI_STOPPED_BIT);
     xSemaphoreGive(s_lock);
 
@@ -350,6 +373,9 @@ esp_err_t wifi_c6_connect_to(const char *ssid, const char *password)
     s_has_config = err == ESP_OK;
     s_want_connection = s_has_config;
     s_retries = 0;
+    if (s_has_config) {
+        memcpy(s_configured_ssid, ssid, strlen(ssid) + 1);
+    }
     xSemaphoreGive(s_lock);
     if (err == ESP_OK) {
         err = esp_wifi_start();

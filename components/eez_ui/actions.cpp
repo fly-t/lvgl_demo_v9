@@ -20,6 +20,7 @@ struct ScanResults {
     esp_err_t error;
     uint16_t count;
     wifi_ap_record_t records[kMaxWifiResults];
+    char connected_ssid[33];
 };
 
 struct WifiCredentials {
@@ -200,6 +201,16 @@ void append_scan_results(void *user_data)
         lv_obj_set_style_text_color(label, lv_color_black(), LV_PART_MAIN);
         lv_label_set_text_fmt(label, "  %s", ssid);
 
+        /* 已经连接的wifi后追加对钩符号 */
+        if (result->connected_ssid[0] &&
+            std::strcmp(ssid, result->connected_ssid) == 0) {
+            lv_obj_t *ok = lv_label_create(button);
+            if (ok) {
+                lv_label_set_text(ok, LV_SYMBOL_OK);
+                lv_obj_set_style_text_color(ok, lv_color_black(), LV_PART_MAIN);
+            }
+        }
+
         /* 追加分隔线 */
         if (i + 1 < result->count) {
             lv_obj_t *line = lv_obj_create(list);
@@ -226,6 +237,14 @@ void scan_task(void *)
         return;
     }
     uint16_t total = 0;
+    esp_err_t connected_err = wifi_c6_get_connected_ssid(
+        result->connected_ssid, sizeof(result->connected_ssid));
+    if (connected_err == ESP_OK) {
+        ESP_LOGI(kTag, "scan_task: already connected to %s", result->connected_ssid);
+    } else {
+        ESP_LOGW(kTag, "scan_task: connected SSID unavailable: %s",
+                 esp_err_to_name(connected_err));
+    }
 
     /* 调用 wifi 扫描 */
     result->error = wifi_c6_scan(result->records, kMaxWifiResults,

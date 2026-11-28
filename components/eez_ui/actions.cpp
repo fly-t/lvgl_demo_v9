@@ -29,8 +29,9 @@ struct WifiCredentials {
 
 
 /* 展示wifi连接列表(隐藏键盘和密码输入框) */
-void show_wifi_list(void *)
+void show_wifi_list(void *user_data)
 {
+    const char *connected_ssid = static_cast<const char *>(user_data);
     if (objects.panel_input_wifi_psd) {
         lv_obj_add_flag(objects.panel_input_wifi_psd, LV_OBJ_FLAG_HIDDEN);
     }
@@ -40,6 +41,34 @@ void show_wifi_list(void *)
     if (objects.keyboard) {
         lv_obj_add_flag(objects.keyboard, LV_OBJ_FLAG_HIDDEN);
     }
+    if (objects.panel_wifi_item_list && connected_ssid) {
+        uint32_t count = lv_obj_get_child_count(objects.panel_wifi_item_list);
+        for (uint32_t i = 0; i < count; ++i) {
+            lv_obj_t *button = lv_obj_get_child(objects.panel_wifi_item_list, i);
+            const char *ssid = static_cast<const char *>(lv_obj_get_user_data(button));
+            if (ssid && std::strcmp(ssid, connected_ssid) == 0) {
+                bool has_ok = false;
+                uint32_t label_count = lv_obj_get_child_count(button);
+                for (uint32_t j = 0; j < label_count; ++j) {
+                    lv_obj_t *child = lv_obj_get_child(button, j);
+                    if (lv_obj_check_type(child, &lv_label_class) &&
+                        std::strcmp(lv_label_get_text(child), LV_SYMBOL_OK) == 0) {
+                        has_ok = true;
+                        break;
+                    }
+                }
+                if (!has_ok) {
+                    lv_obj_t *label = lv_label_create(button);
+                    if (label) {
+                        lv_label_set_text(label, LV_SYMBOL_OK);
+                        lv_obj_set_style_text_color(label, lv_color_black(), LV_PART_MAIN);
+                    }
+                }
+                break;
+            }
+        }
+    }
+    delete[] static_cast<char *>(user_data);
 }
 
 
@@ -62,8 +91,15 @@ void connect_task(void *arg)
             vTaskDelay(pdMS_TO_TICKS(500));
             if (wifi_c6_get_ip_info(&ip_info) == ESP_OK) {
                 ESP_LOGI(kTag, "connect_task: connected, updating UI");
-                if (lv_async_call(show_wifi_list, nullptr) != LV_RESULT_OK) {
-                    ESP_LOGE(kTag, "connect_task: failed to queue UI update");
+                auto *ssid = new (std::nothrow) char[std::strlen(credentials->ssid) + 1];
+                if (!ssid) {
+                    ESP_LOGE(kTag, "connect_task: unable to allocate connected SSID");
+                } else {
+                    std::strcpy(ssid, credentials->ssid);
+                    if (lv_async_call(show_wifi_list, ssid) != LV_RESULT_OK) {
+                        ESP_LOGE(kTag, "connect_task: failed to queue UI update");
+                        delete[] ssid;
+                    }
                 }
                 break;
             }

@@ -22,6 +22,21 @@ struct ScanResults {
     wifi_ap_record_t records[kMaxWifiResults];
 };
 
+struct WifiCredentials {
+    char ssid[33];
+    char password[64];
+};
+
+void connect_task(void *arg)
+{
+    auto *credentials = static_cast<WifiCredentials *>(arg);
+    ESP_LOGI(kTag, "connect_task: connecting to SSID=\"%s\"", credentials->ssid);
+    esp_err_t err = wifi_c6_connect_to(credentials->ssid, credentials->password);
+    ESP_LOGI(kTag, "connect_task: result=%s", esp_err_to_name(err));
+    delete credentials;
+    vTaskDelete(nullptr);
+}
+
 /**
  * @brief 点击wifi ssid 按钮后显示键盘, 密码输入框
  * @brief 设置选中的ssid名字并调整 wifi 列表高度 
@@ -187,6 +202,42 @@ void action_btn_refresh_wifi_clicked(lv_event_t *e)
 }
 
 
-void action_btn_wifi_psd_sure(lv_event_t * e){
-    
+/**
+ * @brief 连接按钮点击后连接对应wifi
+ * @param  e                My Param doc
+ */
+void action_btn_wifi_psd_sure(lv_event_t *e)
+{
+    (void)e;
+    if (!objects.lab_wifi_ssid || !objects.textarea_wifi_psd) {
+        ESP_LOGE(kTag, "Wi-Fi connect: SSID label or password field is null");
+        return;
+    }
+
+    const char *ssid = lv_label_get_text(objects.lab_wifi_ssid);
+    const char *password = lv_textarea_get_text(objects.textarea_wifi_psd);
+    if (!ssid || !ssid[0] || !password) {
+        ESP_LOGE(kTag, "Wi-Fi connect: empty SSID or invalid password field");
+        return;
+    }
+    size_t ssid_len = std::strlen(ssid);
+    size_t password_len = std::strlen(password);
+    if (ssid_len > 32 || password_len > 63 ||
+        (password_len != 0 && password_len < 8)) {
+        ESP_LOGE(kTag, "Wi-Fi connect: invalid credential length (SSID=%u, password=%u)",
+                 static_cast<unsigned>(ssid_len), static_cast<unsigned>(password_len));
+        return;
+    }
+
+    auto *credentials = new (std::nothrow) WifiCredentials{};
+    if (!credentials) {
+        ESP_LOGE(kTag, "Wi-Fi connect: unable to allocate credentials");
+        return;
+    }
+    std::memcpy(credentials->ssid, ssid, ssid_len + 1);
+    std::memcpy(credentials->password, password, password_len + 1);
+    if (xTaskCreate(connect_task, "wifi_connect", 6144, credentials, 5, nullptr) != pdPASS) {
+        ESP_LOGE(kTag, "Wi-Fi connect: unable to create task");
+        delete credentials;
+    }
 }

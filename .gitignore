@@ -4,3 +4,4 @@ components/lvgl/**
 build/**
 eez/
 managed_components/
+version.txt

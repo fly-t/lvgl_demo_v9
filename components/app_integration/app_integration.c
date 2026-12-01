@@ -3,6 +3,7 @@
 #include "screens.h"
 #include "dc_manager.h"
 #include "dc_transport.h"
+#include "screen_1.h"
 
 #include <stdio.h>
 
@@ -40,7 +41,7 @@ static int dc_lvgl_mapping(lv_obj_t *target,
     return 0;
 }
 
-
+/* eez中按钮的native回调 */
 void action_btn_clicked(lv_event_t *e)
 {
     uint16_t control_id = 0;
@@ -62,10 +63,7 @@ void action_btn_clicked(lv_event_t *e)
 void app_integration_init(void)
 {
     /* EEZ 名称表不会自动设置 LVGL 对象名，这里按协议命名规则显式设置。 */
-    if (objects.lv_01_01) lv_obj_set_name(objects.lv_01_01, "lv_01_01");
-    if (objects.lv_01_02) lv_obj_set_name(objects.lv_01_02, "lv_01_02");
-    if (objects.lv_01_03) lv_obj_set_name(objects.lv_01_03, "lv_01_03");
-    if (objects.lv_01_04) lv_obj_set_name(objects.lv_01_04, "lv_01_04");
+    screen_1_init();
 }
 
 void app_integration_set_sender(app_integration_sender_t sender)

@@ -31,10 +31,10 @@ typedef struct _objects_t {
     lv_obj_t *lab_version;
     lv_obj_t *line_dev;
     lv_obj_t *btn_dev;
-    lv_obj_t *lv_1;
-    lv_obj_t *lv_2;
-    lv_obj_t *lv_3;
-    lv_obj_t *lv_4;
+    lv_obj_t *lv_01_01;
+    lv_obj_t *lv_01_02;
+    lv_obj_t *lv_01_03;
+    lv_obj_t *lv_01_04;
     lv_obj_t *obj4;
     lv_obj_t *obj5;
     lv_obj_t *obj6;

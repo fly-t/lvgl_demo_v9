@@ -5,13 +5,7 @@
 #include "esp_log.h"
 
 constexpr const char *TAG = "lvgl_actions";
-static eez_button_action_handler_t s_button_action_handler;
-
-void eez_ui_set_button_action_handler(eez_button_action_handler_t handler)
-{
-    s_button_action_handler = handler;
-}
-    
+  
 /**
  * @brief 点击5次按钮显示开发者模式
  * @param  e                My Param doc
@@ -37,9 +31,4 @@ void action_btn_version_clicked(lv_event_t *e)
     lv_label_set_text_fmt(objects.lab_version, "  Ver_%s", app_desc->version);
 }
 
-void action_btn_clicked(lv_event_t *e)
-{
-    if (s_button_action_handler != nullptr) {
-        s_button_action_handler(e);
-    }
-}
+

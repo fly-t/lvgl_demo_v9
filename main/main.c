@@ -26,10 +26,17 @@ static int s_tcp_socket = -1;
 static int dc_socket_send(const uint8_t *data, size_t length)
 {
     if (s_tcp_socket < 0) {
+        ESP_LOGE(TAG, "DaCai socket 发送时 TCP 未连接");
         return -1;
     }
 
-    return (int)send(s_tcp_socket, data, length, 0);
+    int sent = (int)send(s_tcp_socket, data, length, 0);
+    if (sent < 0) {
+        ESP_LOGE(TAG, "DaCai socket 发送失败: errno=%d", errno);
+    } else {
+        ESP_LOGI(TAG, "DaCai socket 已发送 %d/%u 字节", sent, (unsigned)length);
+    }
+    return sent;
 }
 
 static void tcp_client_task(void *arg)
@@ -148,7 +155,6 @@ void app_main(void)
         }};
     bsp_display_start_with_config(&cfg);
     bsp_display_backlight_on();
-    app_integration_init();
 
     // Start Wi-Fi in a worker task; initialization can block on the C6 SDIO link.
     if (xTaskCreate(wifi_start_task, "wifi_start", 6144, NULL, 5, NULL) != pdPASS) {
@@ -161,6 +167,7 @@ void app_main(void)
 
     bsp_display_lock(-1);
     ui_init();
+    app_integration_init();
     bsp_display_unlock();
 
     xTaskCreate(eez_ui_task, "eez_ui", 4096, NULL, 5, NULL);

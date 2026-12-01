@@ -13,7 +13,7 @@
 objects_t objects;
 
 static const char *screen_names[] = { "Main", "WIFI", "System" };
-static const char *object_names[] = { "main", "wifi", "system", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_version", "lab_version", "line_dev", "btn_dev", "lv_1", "lv_2", "lv_3", "lv_4", "obj4", "obj5", "obj6", "obj7", "panl_wifi_list", "obj8", "obj9", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj10", "btn_refresh_wifi", "label_refresh_wifi", "obj11", "keyboard" };
+static const char *object_names[] = { "main", "wifi", "system", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_version", "lab_version", "line_dev", "btn_dev", "lv_01_01", "lv_01_02", "lv_01_03", "lv_01_04", "obj4", "obj5", "obj6", "obj7", "panl_wifi_list", "obj8", "obj9", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj10", "btn_refresh_wifi", "label_refresh_wifi", "obj11", "keyboard" };
 
 //
 // Event handlers
@@ -43,7 +43,7 @@ static void event_handler_cb_main_btn_version(lv_event_t *e) {
     }
 }
 
-static void event_handler_cb_main_lv_1(lv_event_t *e) {
+static void event_handler_cb_main_lv_01_01(lv_event_t *e) {
     lv_event_code_t event = lv_event_get_code(e);
     void *flowState = lv_event_get_user_data(e);
     (void)flowState;
@@ -54,7 +54,7 @@ static void event_handler_cb_main_lv_1(lv_event_t *e) {
     }
 }
 
-static void event_handler_cb_main_lv_2(lv_event_t *e) {
+static void event_handler_cb_main_lv_01_02(lv_event_t *e) {
     lv_event_code_t event = lv_event_get_code(e);
     void *flowState = lv_event_get_user_data(e);
     (void)flowState;
@@ -65,7 +65,7 @@ static void event_handler_cb_main_lv_2(lv_event_t *e) {
     }
 }
 
-static void event_handler_cb_main_lv_3(lv_event_t *e) {
+static void event_handler_cb_main_lv_01_03(lv_event_t *e) {
     lv_event_code_t event = lv_event_get_code(e);
     void *flowState = lv_event_get_user_data(e);
     (void)flowState;
@@ -76,7 +76,7 @@ static void event_handler_cb_main_lv_3(lv_event_t *e) {
     }
 }
 
-static void event_handler_cb_main_lv_4(lv_event_t *e) {
+static void event_handler_cb_main_lv_01_04(lv_event_t *e) {
     lv_event_code_t event = lv_event_get_code(e);
     void *flowState = lv_event_get_user_data(e);
     (void)flowState;
@@ -416,12 +416,12 @@ void create_screen_main() {
             }
         }
         {
-            // lv_1
+            // lv_01_01
             lv_obj_t *obj = lv_button_create(parent_obj);
-            objects.lv_1 = obj;
+            objects.lv_01_01 = obj;
             lv_obj_set_pos(obj, 338, 524);
             lv_obj_set_size(obj, 100, 50);
-            lv_obj_add_event_cb(obj, event_handler_cb_main_lv_1, LV_EVENT_ALL, flowState);
+            lv_obj_add_event_cb(obj, event_handler_cb_main_lv_01_01, LV_EVENT_ALL, flowState);
             {
                 lv_obj_t *parent_obj = obj;
                 {
@@ -434,12 +434,12 @@ void create_screen_main() {
             }
         }
         {
-            // lv_2
+            // lv_01_02
             lv_obj_t *obj = lv_button_create(parent_obj);
-            objects.lv_2 = obj;
+            objects.lv_01_02 = obj;
             lv_obj_set_pos(obj, 504, 508);
             lv_obj_set_size(obj, 100, 50);
-            lv_obj_add_event_cb(obj, event_handler_cb_main_lv_2, LV_EVENT_ALL, flowState);
+            lv_obj_add_event_cb(obj, event_handler_cb_main_lv_01_02, LV_EVENT_ALL, flowState);
             {
                 lv_obj_t *parent_obj = obj;
                 {
@@ -452,12 +452,12 @@ void create_screen_main() {
             }
         }
         {
-            // lv_3
+            // lv_01_03
             lv_obj_t *obj = lv_button_create(parent_obj);
-            objects.lv_3 = obj;
+            objects.lv_01_03 = obj;
             lv_obj_set_pos(obj, 670, 491);
             lv_obj_set_size(obj, 100, 50);
-            lv_obj_add_event_cb(obj, event_handler_cb_main_lv_3, LV_EVENT_ALL, flowState);
+            lv_obj_add_event_cb(obj, event_handler_cb_main_lv_01_03, LV_EVENT_ALL, flowState);
             {
                 lv_obj_t *parent_obj = obj;
                 {
@@ -470,12 +470,12 @@ void create_screen_main() {
             }
         }
         {
-            // lv_4
+            // lv_01_04
             lv_obj_t *obj = lv_button_create(parent_obj);
-            objects.lv_4 = obj;
+            objects.lv_01_04 = obj;
             lv_obj_set_pos(obj, 792, 491);
             lv_obj_set_size(obj, 100, 50);
-            lv_obj_add_event_cb(obj, event_handler_cb_main_lv_4, LV_EVENT_ALL, flowState);
+            lv_obj_add_event_cb(obj, event_handler_cb_main_lv_01_04, LV_EVENT_ALL, flowState);
             {
                 lv_obj_t *parent_obj = obj;
                 {

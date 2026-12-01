@@ -4,6 +4,7 @@
 #include "freertos/task.h"
 #include "ui.h"
 #include "wifi_c6.h"
+#include "dc_transport.h"
 #include "esp_log.h"
 #include <errno.h>
 #include <string.h>
@@ -19,6 +20,17 @@ static const char *TAG = "app";
 #define TCP_SERVER_IP "192.168.101.40"
 #define TCP_SERVER_PORT 6666
 #define TCP_SEND_INTERVAL_MS 1000
+
+static int s_tcp_socket = -1;
+
+static int dc_socket_send(const uint8_t *data, size_t length)
+{
+    if (s_tcp_socket < 0) {
+        return -1;
+    }
+
+    return (int)send(s_tcp_socket, data, length, 0);
+}
 
 static void tcp_client_task(void *arg)
 {
@@ -52,6 +64,8 @@ static void tcp_client_task(void *arg)
         }
 
         ESP_LOGI(TAG, "TCP connected");
+        s_tcp_socket = sock;
+        dc_transport_set_sender(dc_socket_send);
         TickType_t last_send = xTaskGetTickCount();
         while (1) {
             fd_set read_fds;
@@ -78,19 +92,21 @@ static void tcp_client_task(void *arg)
                 ESP_LOGI(TAG, "Received %d bytes: %s", (int)received, recv_buf);
             }
 
-            if ((TickType_t)(xTaskGetTickCount() - last_send) >=
-                pdMS_TO_TICKS(TCP_SEND_INTERVAL_MS)) {
-                static const char message[] = "hello\n";
-                ssize_t sent = send(sock, message, sizeof(message) - 1, 0);
-                if (sent < 0) {
-                    ESP_LOGW(TAG, "TCP send failed: errno=%d", errno);
-                    break;
-                }
-                ESP_LOGI(TAG, "Sent hello");
-                last_send = xTaskGetTickCount();
-            }
+            // if ((TickType_t)(xTaskGetTickCount() - last_send) >=
+            //     pdMS_TO_TICKS(TCP_SEND_INTERVAL_MS)) {
+            //     static const char message[] = "hello\n";
+            //     ssize_t sent = send(sock, message, sizeof(message) - 1, 0);
+            //     if (sent < 0) {
+            //         ESP_LOGW(TAG, "TCP send failed: errno=%d", errno);
+            //         break;
+            //     }
+            //     ESP_LOGI(TAG, "Sent hello");
+            //     last_send = xTaskGetTickCount();
+            // }
         }
 
+        dc_transport_set_sender(NULL);
+        s_tcp_socket = -1;
         shutdown(sock, 0);
         close(sock);
         vTaskDelay(pdMS_TO_TICKS(2000));

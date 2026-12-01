@@ -1,7 +1,7 @@
 idf_component_register(
     SRCS main.c
     INCLUDE_DIRS .
-    REQUIRES lvgl__lvgl esp32_p4_platform eez_ui wifi_c6)
+    REQUIRES lvgl__lvgl esp32_p4_platform eez_ui wifi_c6 dacai_protocol)
 
 idf_component_get_property(LVGL_LIB lvgl__lvgl COMPONENT_LIB)
 target_compile_options(

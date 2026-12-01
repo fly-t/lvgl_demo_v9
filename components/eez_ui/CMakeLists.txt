@@ -13,4 +13,5 @@ idf_component_register(
         lvgl__lvgl
         wifi_c6
         esp_app_format
+        dacai_protocol
 )

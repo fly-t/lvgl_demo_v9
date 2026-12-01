@@ -1,11 +1,16 @@
 #include "actions.h"
 #include "screens.h"
-#include "dc_manager.h"
 
 #include "esp_app_desc.h"
 #include "esp_log.h"
 
 constexpr const char *TAG = "lvgl_actions";
+static eez_button_action_handler_t s_button_action_handler;
+
+void eez_ui_set_button_action_handler(eez_button_action_handler_t handler)
+{
+    s_button_action_handler = handler;
+}
     
 /**
  * @brief 点击5次按钮显示开发者模式
@@ -32,32 +37,9 @@ void action_btn_version_clicked(lv_event_t *e)
     lv_label_set_text_fmt(objects.lab_version, "  Ver_%s", app_desc->version);
 }
 
-/* 根据 LVGL 对象查找对应的 DaCai 控件编号。 */
-static bool dc_button_mapping(lv_obj_t *target, uint16_t *control_id)
-{
-    if (target == objects.lv_1) {
-        *control_id = 1;
-    } else if (target == objects.lv_2) {
-        *control_id = 2;
-    } else if (target == objects.lv_3) {
-        *control_id = 3;
-    } else if (target == objects.lv_4) {
-        *control_id = 4;
-    } else {
-        return false;
-    }
-
-    return true;
-}
-
 void action_btn_clicked(lv_event_t *e)
 {
-    uint16_t control_id;
-    lv_obj_t *target = static_cast<lv_obj_t *>(lv_event_get_target(e));
-    if (!dc_button_mapping(target, &control_id)) {
-        return;
+    if (s_button_action_handler != nullptr) {
+        s_button_action_handler(e);
     }
-
-    /* 点击事件映射为按下；需要发送弹起时可在释放事件中发送。 */
-    (void)dc_manager_set_button_state(1, control_id, DC_BUTTON_PRESSED);
 }

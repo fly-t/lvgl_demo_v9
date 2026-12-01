@@ -4,7 +4,7 @@
 #include "freertos/task.h"
 #include "ui.h"
 #include "wifi_c6.h"
-#include "dc_transport.h"
+#include "app_integration.h"
 #include "esp_log.h"
 #include <errno.h>
 #include <string.h>
@@ -65,7 +65,7 @@ static void tcp_client_task(void *arg)
 
         ESP_LOGI(TAG, "TCP connected");
         s_tcp_socket = sock;
-        dc_transport_set_sender(dc_socket_send);
+        app_integration_set_sender(dc_socket_send);
         TickType_t last_send = xTaskGetTickCount();
         while (1) {
             fd_set read_fds;
@@ -105,7 +105,7 @@ static void tcp_client_task(void *arg)
             // }
         }
 
-        dc_transport_set_sender(NULL);
+        app_integration_set_sender(NULL);
         s_tcp_socket = -1;
         shutdown(sock, 0);
         close(sock);
@@ -148,6 +148,7 @@ void app_main(void)
         }};
     bsp_display_start_with_config(&cfg);
     bsp_display_backlight_on();
+    app_integration_init();
 
     // Start Wi-Fi in a worker task; initialization can block on the C6 SDIO link.
     if (xTaskCreate(wifi_start_task, "wifi_start", 6144, NULL, 5, NULL) != pdPASS) {

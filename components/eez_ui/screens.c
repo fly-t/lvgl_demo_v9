@@ -50,7 +50,7 @@ static void event_handler_cb_main_lv_1(lv_event_t *e) {
     
     if (event == LV_EVENT_CLICKED) {
         e->user_data = (void *)0;
-        flowPropagateValueLVGLEvent(flowState, -1, 3, e);
+        action_btn_clicked(e);
     }
 }
 
@@ -61,7 +61,7 @@ static void event_handler_cb_main_lv_2(lv_event_t *e) {
     
     if (event == LV_EVENT_CLICKED) {
         e->user_data = (void *)0;
-        flowPropagateValueLVGLEvent(flowState, -1, 3, e);
+        action_btn_clicked(e);
     }
 }
 
@@ -72,7 +72,7 @@ static void event_handler_cb_main_lv_3(lv_event_t *e) {
     
     if (event == LV_EVENT_CLICKED) {
         e->user_data = (void *)0;
-        flowPropagateValueLVGLEvent(flowState, -1, 3, e);
+        action_btn_clicked(e);
     }
 }
 
@@ -83,7 +83,7 @@ static void event_handler_cb_main_lv_4(lv_event_t *e) {
     
     if (event == LV_EVENT_CLICKED) {
         e->user_data = (void *)0;
-        flowPropagateValueLVGLEvent(flowState, -1, 3, e);
+        action_btn_clicked(e);
     }
 }
 

@@ -8,6 +8,8 @@
 #include <errno.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/select.h>
+#include <sys/time.h>
 #include <arpa/inet.h>
 #include <unistd.h>
 
@@ -50,15 +52,43 @@ static void tcp_client_task(void *arg)
         }
 
         ESP_LOGI(TAG, "TCP connected");
+        TickType_t last_send = xTaskGetTickCount();
         while (1) {
-            static const char message[] = "hello\n";
-            ssize_t sent = send(sock, message, sizeof(message) - 1, 0);
-            if (sent < 0) {
-                ESP_LOGW(TAG, "TCP send failed: errno=%d", errno);
+            fd_set read_fds;
+            FD_ZERO(&read_fds);
+            FD_SET(sock, &read_fds);
+            struct timeval timeout = {.tv_sec = 0, .tv_usec = 100000};
+            int ready = select(sock + 1, &read_fds, NULL, NULL, &timeout);
+            if (ready < 0) {
+                ESP_LOGW(TAG, "TCP select failed: errno=%d", errno);
                 break;
             }
-            ESP_LOGI(TAG, "Sent hello");
-            vTaskDelay(pdMS_TO_TICKS(TCP_SEND_INTERVAL_MS));
+            if (ready > 0 && FD_ISSET(sock, &read_fds)) {
+                char recv_buf[256];
+                ssize_t received = recv(sock, recv_buf, sizeof(recv_buf) - 1, 0);
+                if (received <= 0) {
+                    if (received == 0) {
+                        ESP_LOGW(TAG, "TCP server closed connection");
+                    } else {
+                        ESP_LOGW(TAG, "TCP receive failed: errno=%d", errno);
+                    }
+                    break;
+                }
+                recv_buf[received] = '\0';
+                ESP_LOGI(TAG, "Received %d bytes: %s", (int)received, recv_buf);
+            }
+
+            if ((TickType_t)(xTaskGetTickCount() - last_send) >=
+                pdMS_TO_TICKS(TCP_SEND_INTERVAL_MS)) {
+                static const char message[] = "hello\n";
+                ssize_t sent = send(sock, message, sizeof(message) - 1, 0);
+                if (sent < 0) {
+                    ESP_LOGW(TAG, "TCP send failed: errno=%d", errno);
+                    break;
+                }
+                ESP_LOGI(TAG, "Sent hello");
+                last_send = xTaskGetTickCount();
+            }
         }
 
         shutdown(sock, 0);

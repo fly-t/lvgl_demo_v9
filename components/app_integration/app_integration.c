@@ -1,7 +1,6 @@
 #include "app_integration.h"
 #include "actions.h"
 #include "screens.h"
-#include "dc_manager.h"
 #include "dc_transport.h"
 #include <stdio.h>
 
@@ -9,6 +8,7 @@
 const char *TAG = "page_actions";
 
 #include "screen_1.h"
+#include "hmi_driver.h"
 
 
 
@@ -53,11 +53,7 @@ void action_btn_clicked(lv_event_t *e)
     }
 
     /* 点击事件映射为按下；需要发送弹起时可在释放事件中发送。 */
-    int sent = dc_manager_set_button_state(page_id, control_id, DC_BUTTON_PRESSED);
-    if (sent < 0) {
-        ESP_LOGW(TAG, "按钮帧发送失败: page=%u, widget=%u, result=%d",
-                 page_id, control_id, sent);
-    }
+    SetButtonValue(page_id, control_id, 1);
 }
 
 

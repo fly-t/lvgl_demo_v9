@@ -5,6 +5,8 @@
 #include "ui.h"
 #include "wifi_c6.h"
 #include "app_integration.h"
+#include "dacai_main.h"
+#include "dacai_task.h"
 #include "esp_log.h"
 #include <errno.h>
 #include <string.h>
@@ -85,8 +87,8 @@ static void tcp_client_task(void *arg)
                 break;
             }
             if (ready > 0 && FD_ISSET(sock, &read_fds)) {
-                char recv_buf[256];
-                ssize_t received = recv(sock, recv_buf, sizeof(recv_buf) - 1, 0);
+                uint8_t recv_buf[256];
+                ssize_t received = recv(sock, recv_buf, sizeof(recv_buf), 0);
                 if (received <= 0) {
                     if (received == 0) {
                         ESP_LOGW(TAG, "TCP server closed connection");
@@ -95,9 +97,7 @@ static void tcp_client_task(void *arg)
                     }
                     break;
                 }
-                for(int i = 0; i < received; i++) {
-                    ESP_LOGI(TAG, "Received byte %d: %02X", i, recv_buf[i]);
-                }
+                dacai_socket_receive(recv_buf, (uint16_t)received);
             }
 
             // if ((TickType_t)(xTaskGetTickCount() - last_send) >=
@@ -164,6 +164,10 @@ void app_main(void)
 
     if (xTaskCreate(tcp_client_task, "tcp_client", 4096, NULL, 5, NULL) != pdPASS) {
         ESP_LOGE(TAG, "Unable to create TCP client task");
+    }
+
+    if (dacai_task_init() == NULL) {
+        ESP_LOGE(TAG, "Unable to create DaCai task");
     }
 
     bsp_display_lock(-1);

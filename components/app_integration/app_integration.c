@@ -3,13 +3,14 @@
 #include "screens.h"
 #include "dc_manager.h"
 #include "dc_transport.h"
-#include "screen_1.h"
-
 #include <stdio.h>
 
 #include "esp_log.h"
-
 const char *TAG = "page_actions";
+
+#include "screen_1.h"
+
+
 
 /* 根据 LVGL 对象映射对应的 DaCai 控件编号。 */
 static int dc_lvgl_mapping(lv_obj_t *target,

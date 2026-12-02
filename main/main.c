@@ -17,7 +17,7 @@
 
 static const char *TAG = "app";
 
-#define TCP_SERVER_IP "192.168.101.40"
+#define TCP_SERVER_IP "192.168.101.59"
 #define TCP_SERVER_PORT 6666
 #define TCP_SEND_INTERVAL_MS 1000
 
@@ -95,8 +95,9 @@ static void tcp_client_task(void *arg)
                     }
                     break;
                 }
-                recv_buf[received] = '\0';
-                ESP_LOGI(TAG, "Received %d bytes: %s", (int)received, recv_buf);
+                for(int i = 0; i < received; i++) {
+                    ESP_LOGI(TAG, "Received byte %d: %02X", i, recv_buf[i]);
+                }
             }
 
             // if ((TickType_t)(xTaskGetTickCount() - last_send) >=

@@ -39,11 +39,7 @@ void dacai_socket_receive(const uint8_t *data, uint16_t length)
  */
 void dacai_task_entry(void* argument)
 {
-
     qsize size = 0;
-
-
-
     // 清空串口接收缓冲区
     queue_reset();
 

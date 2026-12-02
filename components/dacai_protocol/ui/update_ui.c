@@ -1,7 +1,9 @@
 #include "update_ui.h"
 #include "../driver/hmi_user_uart.h"
 #include "./page_arm/ui_page_arm.h"
-
+#include "esp_log.h"
+#include "esp_log_level.h"
+static const char *TAG = "update_ui";
 
 void update_ui_init(void) {
     
@@ -27,6 +29,7 @@ void NotifyButton(uint16 screen_id, uint16 control_id, uint8 state)
 
 void NotifyText(uint16 screen_id, uint16 control_id, uint8* str)
 {
+    ESP_LOGI(TAG, "Text updated: %s", "txt");
 }
 
 void NotifyReadRTC(uint8 year, uint8 month, uint8 week, uint8 day, uint8 hour, uint8 minute,

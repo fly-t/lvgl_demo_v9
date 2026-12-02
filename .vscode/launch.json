@@ -1,0 +1,12 @@
+{
+    "configurations": [
+        {
+            "type": "gdbtarget",
+            "request": "attach",
+            "name": "ESP-IDF",
+            "initCommands": [
+                "set output-radix 16"
+            ]
+        }
+    ]
+}

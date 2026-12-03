@@ -2,19 +2,6 @@
 #include "esp_log.h"
 static const char *TAG = "update_ui";
 
-void update_ui_init(void) {
-    
-}
-
-
-/**
- * @brief 屏幕实时刷新的数据
- * @return * void
- */
-void UpdateUI(void)
-{
-
-}
 
 
 void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t* data, uint16_t length) {

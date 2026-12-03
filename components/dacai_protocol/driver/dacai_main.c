@@ -1,9 +1,6 @@
 #include "hmi_driver.h"
-#include "dc_transport_user.h"
 #include "cmd_queue.h"
 #include "cmd_process.h"
-#include "ulitity.h"
-
 #include "dacai_main.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"

@@ -1,5 +1,4 @@
 #include "cmd_queue.h"
-#include "ulitity.h"
 
 #define CMD_HEAD 0XEE         // 帧头
 #define CMD_TAIL 0XFFFCFFFF   // 帧尾

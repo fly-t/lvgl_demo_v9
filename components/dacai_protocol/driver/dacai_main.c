@@ -9,10 +9,12 @@
 #include "freertos/task.h"
 #include <stdbool.h>
 
+#include "dacai_msg_type.h"
+
 #define TIME_100MS 10            // 100毫秒(10个单位)
 static bool IS_UPDATE = false;   // 更新标记
 
-volatile uint32 timer_tick_count = 0;   // 定时器节拍
+// volatile uint32 timer_tick_count = 0;   // 定时器节拍
 
 uint8         cmd_buffer[CMD_MAX_SIZE];   // 指令缓存
 static uint16 current_screen_id = 0;      // 当前画面ID
@@ -22,6 +24,8 @@ static int32  test_value        = 0;      // 测试值
 #include <stdint.h>
 
 __attribute__((weak)) void UpdateUI(void);
+
+__attribute__((weak)) void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t* data, uint16_t length);
 
 void dacai_socket_receive(const uint8_t *data, uint16_t length)
 {
@@ -70,10 +74,10 @@ void dacai_task_entry(void* argument)
 
         // 这里为了演示方便，每200毫秒自动更新一次
         // 进一次中断10ms，timer_tick_count值+1,100*timer_tick_count = 1s
-        if (timer_tick_count % 2 == 0) {
-            UpdateUI();
-        }
-        timer_tick_count++;
+        // if (timer_tick_count % 2 == 0) {
+        //     UpdateUI();
+        // }
+        // timer_tick_count++;
         vTaskDelay(pdMS_TO_TICKS(100));
     }
 }
@@ -85,8 +89,7 @@ void dacai_task_entry(void* argument)
 void ProcessMessage(PCTRL_MSG msg, uint16 size)
 {
     uint8  cmd_type     = msg->cmd_type;               // 指令类型
-    uint8  ctrl_msg     = msg->ctrl_msg;               // 消息的类型
-    uint8  control_type = msg->control_type;           // 控件类型
+    uint8  msg_type     = msg->msg_type;               // 消息的类型
     uint16 screen_id    = PTR2U16(&msg->screen_id);    // 画面ID
     uint16 control_id   = PTR2U16(&msg->control_id);   // 控件ID
     uint32 value        = PTR2U32(msg->param);         // 数值
@@ -120,38 +123,36 @@ void ProcessMessage(PCTRL_MSG msg, uint16 size)
             break;
         case NOTIFY_CONTROL:
         {
-            if (ctrl_msg == MSG_GET_CURRENT_SCREEN)   // 画面ID变化通知
-            {
-                NotifyScreen(screen_id);   // 画面切换调动的函数
-            }
-            else {
-                switch (control_type) {
-                    case kCtrlButton:   // 按钮控件
-                        NotifyButton(screen_id, control_id, msg->param[1]);
-                        break;
-                    case kCtrlText:   // 文本控件
-                        NotifyText(screen_id, control_id, msg->param);
-                        break;
-                    case kCtrlProgress:   // 进度条控件
-                        NotifyProgress(screen_id, control_id, value);
-                        break;
-                    case kCtrlSlider:   // 滑动条控件
-                        NotifySlider(screen_id, control_id, value);
-                        break;
-                    case kCtrlMeter:   // 仪表控件
-                        NotifyMeter(screen_id, control_id, value);
-                        break;
-                    case kCtrlMenu:   // 菜单控件
-                        NotifyMenu(screen_id, control_id, msg->param[0], msg->param[1]);
-                        break;
-                    case kCtrlSelector:   // 选择控件
-                        NotifySelector(screen_id, control_id, msg->param[0]);
-                        break;
-                    case kCtrlRTC:   // 倒计时控件
-                        NotifyTimer(screen_id, control_id);
-                        break;
-                    default: break;
-                }
+            switch (msg_type) {
+                case MSG_SET_CURRENT_SCREEN:   // 切换画面
+                    NotifyScreen(screen_id);   // 画面切换调动的函数
+                    break;
+                case MSG_GET_CURRENT_SCREEN:   // 画面ID变化通知
+                    NotifyScreen(screen_id);   // 画面切换调动的函数
+                    break;
+                case MSG_SET_FOCUS:   // 控件输入焦点
+                    //  TODO
+                    // NotifyFocus(screen_id, control_id);
+                    break;
+                case MSG_SET_VISIBLE:   // 控件可见
+                    //  TODO
+                    // NotifyVisible(screen_id, control_id);
+                    break;
+                case MSG_SET_ENABLE:   // 控件使能
+                    //  TODO
+                    // NotifyEnable(screen_id, control_id);
+                    break;
+                case MSG_SET_TEXT_FORMAT:   // 文本格式化
+                    //  TODO
+                    // NotifyTextFormat(screen_id, control_id, msg->param);
+                    break;
+                case MSG_SET_DATA:   // 控件数据写入
+                    NotifySetData(screen_id, control_id, msg->param, size-7-4 );
+                    break;
+                case MSG_GET_DATA:   // 控件数据读取
+                    //  TODO
+                    //  NotifyGetData(screen_id, control_id);
+                    break;
             }
             break;
         }
@@ -184,14 +185,6 @@ void NotifyTouchXY(uint8 press, uint16 x, uint16 y)
 __attribute__((weak)) void UpdateUI(void) {}
 
 
-/*!
- *  \brief  按钮控件通知
- *  \details  当按钮状态改变(或调用GetControlValue)时，执行此函数
- *  \param screen_id 画面ID
- *  \param control_id 控件ID
- *  \param state 按钮状态：0弹起，1按下
- */
-__attribute__((weak)) void NotifyButton(uint16 screen_id, uint16 control_id, uint8 state) {}
 
 /*!
  *  \brief  文本控件通知
@@ -315,3 +308,5 @@ __attribute__((weak)) void NotifyReadRTC(uint8 year, uint8 month, uint8 week, ui
     // hours   = (0xff & (hour >> 4)) * 10 + (0xf & hour);
     // minutes = (0xff & (minute >> 4)) * 10 + (0xf & minute);
 }
+
+

@@ -20,8 +20,8 @@
 #define NOTIFY_TIMER             0X43   // 定时器超时通知
 #define NOTIFY_CONTROL           0XB1   // 控件更新通知
 #define NOTIFY_READ_RTC          0XF7   // 读取RTC时间
-#define MSG_GET_CURRENT_SCREEN   0X01   // 画面ID变化通知
-#define MSG_GET_DATA             0X11   // 控件数据通知
+
+
 
 #define PTR2U16(PTR)             ((((uint8*)(PTR))[0] << 8) | ((uint8*)(PTR))[1])   // 从缓冲区取16位数据
 #define PTR2U32(PTR)                                                                       \
@@ -29,23 +29,6 @@
      ((uint8*)(PTR))[3])   // 从缓冲区取32位数据
 
 
-enum CtrlType
-{
-    kCtrlUnknown = 0x0,
-    kCtrlButton  = 0x10,   // 按钮
-    kCtrlText,             // 文本
-    kCtrlProgress,         // 进度条
-    kCtrlSlider,           // 滑动条
-    kCtrlMeter,            // 仪表
-    kCtrlDropList,         // 下拉列表
-    kCtrlAnimation,        // 动画
-    kCtrlRTC,              // 时间显示
-    kCtrlGraph,            // 曲线图控件
-    kCtrlTable,            // 表格控件
-    kCtrlMenu,             // 菜单控件
-    kCtrlSelector,         // 选择控件
-    kCtrlQRCode,           // 二维码
-};
 
 #pragma pack(push)
 #pragma pack(1)   // 按字节对齐
@@ -55,10 +38,9 @@ typedef struct
     uint8 cmd_head;   // 帧头
 
     uint8  cmd_type;       // 命令类型(UPDATE_CONTROL)
-    uint8  ctrl_msg;       // CtrlMsgType-指示消息的类型
+    uint8  msg_type;       // CtrlMsgType-指示消息的类型
     uint16 screen_id;      // 产生消息的画面ID
     uint16 control_id;     // 产生消息的控件ID
-    uint8  control_type;   // 控件类型
 
     uint8 param[256];   // 可变长度参数，最多256个字节
 

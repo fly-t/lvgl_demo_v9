@@ -4,9 +4,9 @@
 #include "esp_log.h"
 static const char *TAG = "dc_transport";
 
-static dc_transport_sender_t dc_sender_fp;
+static dc_sender_fnt dc_sender_fp;
 
-void dc_transport_set_sender(dc_transport_sender_t sender)
+void dc_transport_set_sender(dc_sender_fnt sender)
 {
     dc_sender_fp = sender;
 }

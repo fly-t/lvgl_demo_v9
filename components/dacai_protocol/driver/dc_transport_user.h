@@ -1,3 +1,19 @@
+/**
+ * @file dc_transport_user.c
+ * @brief 移植需要注移植该层函数
+ * @author Tengfei Zhang (izhangtengfei@163.com)
+ * @version 1.0
+ * @date 2026-12-03 15:44
+ * 
+ * @copyright Copyright (c) 2026  Tengfei Zhang All rights reserved
+ * 
+ * @par 修改日志:
+ * <table>
+ * <tr><th>Date       <th>Version <th>Author  <th>Description
+ * <tr><td>2026-12-03 15:44 <td>1.0     <td>peanutBean     <td>内容
+ * </table>
+ */
+
 #ifndef DC_TRANSPORT_H
 #define DC_TRANSPORT_H
 

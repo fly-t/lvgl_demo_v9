@@ -68,7 +68,7 @@ uint16 CheckCRC16(uint8* buffer, uint16 n)
 void SEND_DATA(uint8 c)
 {
     AddCRC16(&c, 1, &_crc16);
-    dc_sender(c,1);
+    dc_sender_char(c);
 }
 /*!
  *  \brief  帧头

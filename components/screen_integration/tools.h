@@ -25,6 +25,19 @@ extern "C"{
 
 static const char* TAG = "tools";
 
+
+static inline lv_obj_t *get_screen_by_id(uint16_t screen_id)
+{
+    switch (screen_id) {
+        case 1:   return objects.main;    // 1
+        case 2:   return objects.wifi;    // 2
+        case 3: return objects.system;    // 3
+        default:               return NULL;
+    }
+}
+
+
+
 /* 根据 LVGL 对象映射对应的 DaCai 控件编号。 */
 static inline int lvgl_obj_to_id(lv_obj_t *target,
                            uint16_t *screen_id,
@@ -65,12 +78,15 @@ static inline int id_to_lvgl_obj(uint16_t screen_id,
     char name[16];
     snprintf(name, sizeof(name), "lv_%02u_%02u", screen_id, widget_id);
 
-    lv_obj_t *found = lv_obj_find_by_name(lv_screen_active(), name);
+    lv_obj_t *found = lv_obj_find_by_name(get_screen_by_id(screen_id), name);
     if (found == NULL) return -2;      /* 没找到 */
 
     *out_obj = found;
     return 0;                          /* 成功 */
 }
+
+
+
 
 
 #ifdef __cplusplus

@@ -97,7 +97,7 @@ static void tcp_client_task(void *arg)
                     }
                     break;
                 }
-                dacai_socket_receive(recv_buf, (uint16_t)received);
+                app_integration_receiver(recv_buf, (uint16_t)received);
             }
 
             // if ((TickType_t)(xTaskGetTickCount() - last_send) >=

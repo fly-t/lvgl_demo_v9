@@ -41,5 +41,5 @@ void UartInit(uint32 BaudRate) {}
  *****************************************************************/
 void SendChar(uchar t)
 {
-    (void)dc_transport_send(&t, sizeof(t));
+    (void)dc_sender(&t, sizeof(t));
 }

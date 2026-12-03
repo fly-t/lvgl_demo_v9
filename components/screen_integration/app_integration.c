@@ -67,3 +67,8 @@ void app_integration_set_sender(app_integration_sender_t sender)
 {
     dc_transport_set_sender(sender);
 }
+
+void app_integration_receiver(uint8_t *data, uint16_t length){
+    dc_receiver(data, length);
+}
+

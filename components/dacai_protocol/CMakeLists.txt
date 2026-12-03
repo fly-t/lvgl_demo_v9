@@ -2,9 +2,8 @@ set(DACAI_SRCS
     "dacai_task.c"
     "driver/cmd_queue.c"
     "driver/dacai_main.c"
-    "driver/dc_transport.c"
+    "driver/dc_transport_user.c"
     "driver/hmi_driver.c"
-    "driver/hmi_user_uart.c"
     "ui/update_ui.c"
 )
 

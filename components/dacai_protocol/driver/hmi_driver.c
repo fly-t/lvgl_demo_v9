@@ -68,7 +68,7 @@ uint16 CheckCRC16(uint8* buffer, uint16 n)
 void SEND_DATA(uint8 c)
 {
     AddCRC16(&c, 1, &_crc16);
-    SendChar(c);
+    dc_sender(c,1);
 }
 /*!
  *  \brief  帧头
@@ -90,7 +90,7 @@ void END_CMD()
 
 #else   // NO CRC16
 
-#define SEND_DATA(P) SendChar(P)         // 发送一个字节
+#define SEND_DATA(P) dc_sender_char(P)         // 发送一个字节
 #define BEGIN_CMD()  TX_8(0XEE)          // 帧头
 #define END_CMD()    TX_32(0XFFFCFFFF)   // 帧尾
 

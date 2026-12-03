@@ -18,7 +18,7 @@
 
 #define SD_FILE_EN     0
 
-#include "hmi_user_uart.h"
+#include "dc_transport_user.h"
 
 /*!
  *  \brief  检查数据是否符合CRC16校验

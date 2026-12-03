@@ -75,7 +75,7 @@ static void tcp_client_task(void *arg)
         ESP_LOGI(TAG, "TCP connected");
         s_tcp_socket = sock;
         app_integration_set_sender(dc_socket_send);
-        TickType_t last_send = xTaskGetTickCount();
+        // TickType_t last_send = xTaskGetTickCount();
         while (1) {
             fd_set read_fds;
             FD_ZERO(&read_fds);

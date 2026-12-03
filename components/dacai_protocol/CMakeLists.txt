@@ -4,7 +4,6 @@ set(DACAI_SRCS
     "driver/dacai_main.c"
     "driver/dc_transport_user.c"
     "driver/hmi_driver.c"
-    "ui/update_ui.c"
 )
 
 # 以下文件仍依赖 STM32 / CMSIS-RTOS2 / eLab 头文件，移植到 ESP-IDF 后再按需启用：
@@ -15,7 +14,6 @@ set(DACAI_SRCS
 set(DACAI_INCLUDE_DIRS
     "."
     "driver"
-    "ui"
     # "ui/page_arm"
 )
 

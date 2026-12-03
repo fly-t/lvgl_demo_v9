@@ -20,7 +20,7 @@ static int32  test_value        = 0;      // 测试值
 
 #include <stdint.h>
 
-__attribute__((weak)) void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t* data, uint16_t length);
+__attribute__((weak)) void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t* data, uint16_t length){};
 
 void dacai_socket_receive(const uint8_t *data, uint16_t length)
 {

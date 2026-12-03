@@ -21,6 +21,7 @@ typedef struct _objects_t {
     lv_obj_t *main;
     lv_obj_t *wifi;
     lv_obj_t *system;
+    lv_obj_t *lv_01_05;
     lv_obj_t *obj0;
     lv_obj_t *obj1;
     lv_obj_t *btn_wlan;

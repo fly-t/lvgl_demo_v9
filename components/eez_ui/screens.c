@@ -13,7 +13,7 @@
 objects_t objects;
 
 static const char *screen_names[] = { "Main", "WIFI", "System" };
-static const char *object_names[] = { "main", "wifi", "system", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_version", "lab_version", "line_dev", "btn_dev", "lv_01_01", "lv_01_02", "lv_01_03", "lv_01_04", "obj4", "obj5", "obj6", "obj7", "panl_wifi_list", "obj8", "obj9", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj10", "btn_refresh_wifi", "label_refresh_wifi", "obj11", "keyboard" };
+static const char *object_names[] = { "main", "wifi", "system", "lv_01_05", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_version", "lab_version", "line_dev", "btn_dev", "lv_01_01", "lv_01_02", "lv_01_03", "lv_01_04", "obj4", "obj5", "obj6", "obj7", "panl_wifi_list", "obj8", "obj9", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj10", "btn_refresh_wifi", "label_refresh_wifi", "obj11", "keyboard" };
 
 //
 // Event handlers
@@ -156,7 +156,9 @@ void create_screen_main() {
     {
         lv_obj_t *parent_obj = obj;
         {
+            // lv_01_05
             lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.lv_01_05 = obj;
             lv_obj_set_pos(obj, 802, 57);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_label_set_text_static(obj, "Hello, world!");

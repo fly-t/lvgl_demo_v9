@@ -5,6 +5,8 @@ idf_component_register(
         "screens.c"
         "styles.c"
         "images.c"
+        "ui_image_bg.c"
+        "vars.c"
         "actions.cpp"
         "screen_wifi_action.cpp"
     INCLUDE_DIRS

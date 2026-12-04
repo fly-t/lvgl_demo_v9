@@ -1,6 +1,6 @@
 /**
- * @file action_bind.h
- * @brief lvgl的action和dacai的发送函数绑定
+ * @file ui_tx_bind.h
+ * @brief 发送数据到STM32的绑定函数声明
  * @author Tengfei Zhang (izhangtengfei@163.com)
  * @version 1.0
  * @date 2026-12-04 
@@ -13,14 +13,11 @@
  * <tr><td>2026-12-04 <td>1.0     <td>tengfei     <td>action_bind
  * </table>
  */
-#ifndef __ACTION_BIND_H__
-#define __ACTION_BIND_H__
+#ifndef __UI_TX_BIND_H__
+#define __UI_TX_BIND_H__
 #ifdef __cplusplus
 extern "C"{
 #endif
-
-void action_bind_init(void);
-
 
 #ifdef __cplusplus
 }

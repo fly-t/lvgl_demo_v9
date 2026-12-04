@@ -1,6 +1,6 @@
 /**
- * @file ui_bind.h
- * @brief lvgl和dacai 绑定相关函数声明
+ * @file ui_rx_bind.h
+ * @brief 接收STM32的数据修改ui
  * @author Tengfei Zhang (izhangtengfei@163.com)
  * @version 1.0
  * @date 2026-12-04 08:26
@@ -14,8 +14,8 @@
  * </table>
  */
 
-#ifndef __UI_BIND_H__
-#define __UI_BIND_H__
+#ifndef __UI_RX_BIND_H__
+#define __UI_RX_BIND_H__
 
 #include <stdint.h>
 
@@ -33,4 +33,4 @@ void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t *data, uint16
 }
 #endif
 
-#endif // __UI_BIND_H__
+#endif // __UI_RX_BIND_H__

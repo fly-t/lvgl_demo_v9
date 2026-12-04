@@ -1,6 +1,6 @@
 /**
- * @file app.h
- * @brief 
+ * @file screen_widget_reg.c
+ * @brief 屏幕和组件注册
  * @author Tengfei Zhang (izhangtengfei@163.com)
  * @version 1.0
  * @date 2026-12-01 
@@ -13,7 +13,7 @@
  * <tr><td>2026-12-01 <td>1.0     <td>tengfei     <td>screen_1
  * </table>
  */
-#include "screen_1.h"
+#include "screen_widget_reg.h"
 #include "tools.h"
 #include "screens.h"
 
@@ -21,7 +21,7 @@
 /**
  * @brief 注册需要mcu处理的组件名
  */
-void screen_1_init(void){
+void screen_widget_main_register(void){
     register_screen(1, objects.main);
     if (objects.lv_01_01) lv_obj_set_name(objects.lv_01_01, "lv_01_01");
     if (objects.lv_01_02) lv_obj_set_name(objects.lv_01_02, "lv_01_02");

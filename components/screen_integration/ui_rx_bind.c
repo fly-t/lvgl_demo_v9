@@ -1,4 +1,4 @@
-#include "ui_bind.h"
+#include "ui_rx_bind.h"
 #include "misc/lv_types.h"
 #include "tools.h"
 
@@ -6,7 +6,7 @@
 #include <stddef.h>
 
 #include "esp_log.h"
-static const char* TAG = "ui_bind";
+static const char* TAG = "ui_rx_bind";
 
 
 void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t *data, uint16_t length) {

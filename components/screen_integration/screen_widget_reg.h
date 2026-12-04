@@ -1,6 +1,6 @@
 /**
- * @file app.h
- * @brief 
+ * @file screen_widget_reg.h
+ * @brief 屏幕和组件注册
  * @author Tengfei Zhang (izhangtengfei@163.com)
  * @version 1.0
  * @date 2026-12-01 
@@ -19,8 +19,7 @@
 extern "C"{
 #endif
 
-void screen_1_init(void);
-
+void screen_widget_main_register(void);
 
 #ifdef __cplusplus
 }

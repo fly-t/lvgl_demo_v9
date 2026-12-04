@@ -1,6 +1,6 @@
 /**
- * @file action_bind.c
- * @brief lvgl的action和dacai的发送函数绑定
+ * @file ui_tx_bind.c
+ * @brief 发送数据到STM32的绑定函数实现
  * @author Tengfei Zhang (izhangtengfei@163.com)
  * @version 1.0
  * @date 2026-12-04 
@@ -13,12 +13,12 @@
  * <tr><td>2026-12-04 <td>1.0     <td>tengfei     <td>action_bind
  * </table>
  */
-#include "action_bind.h"
+#include "ui_tx_bind.h"
 #include "tools.h"
 #include "hmi_driver.h"
 
 
-/* eez中按钮的native回调 */
+/* eez中extern 按钮的native回调 */
 void action_btn_clicked(lv_event_t *e)
 {
     uint16_t control_id = 0;

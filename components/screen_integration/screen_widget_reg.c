@@ -23,9 +23,11 @@
  */
 void screen_widget_main_register(void){
     register_screen(1, objects.main);
+    /* 按钮 */
     if (objects.lv_01_01) lv_obj_set_name(objects.lv_01_01, "lv_01_01");
     if (objects.lv_01_02) lv_obj_set_name(objects.lv_01_02, "lv_01_02");
     if (objects.lv_01_03) lv_obj_set_name(objects.lv_01_03, "lv_01_03");
+    /* 标签 */
     if (objects.lv_01_60) lv_obj_set_name(objects.lv_01_60, "lv_01_60");
     if (objects.lv_01_61) lv_obj_set_name(objects.lv_01_61, "lv_01_61");
     if (objects.lv_01_62) lv_obj_set_name(objects.lv_01_62, "lv_01_62");
@@ -34,5 +36,8 @@ void screen_widget_main_register(void){
     if (objects.lv_01_65) lv_obj_set_name(objects.lv_01_65, "lv_01_65");
     if (objects.lv_01_66) lv_obj_set_name(objects.lv_01_66, "lv_01_66");
     if (objects.lv_01_67) lv_obj_set_name(objects.lv_01_67, "lv_01_67");
+    /* slider */
+    if (objects.lv_01_90) lv_obj_set_name(objects.lv_01_90, "lv_01_90");
+    if (objects.lv_01_91) lv_obj_set_name(objects.lv_01_91, "lv_01_91");
 }
 

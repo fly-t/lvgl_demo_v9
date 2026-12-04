@@ -1048,6 +1048,7 @@ void SetSliderValue(uint16 screen_id, uint16 control_id, uint32 value)
     TX_8(0x10);
     TX_16(screen_id);
     TX_16(control_id);
+    TX_8(0x13);
     TX_32(value);
     END_CMD();
 }

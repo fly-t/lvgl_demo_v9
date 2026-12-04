@@ -31,3 +31,21 @@ void action_btn_clicked(lv_event_t *e)
     /* 点击事件映射为按下；需要发送弹起时可在释放事件中发送。 */
     SetButtonValue(page_id, control_id, 1);
 }
+
+
+/* eez中extern slidebar的native回调 */
+void action_slidebar_changed(lv_event_t *e)
+{
+    uint16_t control_id = 0;
+    uint16_t page_id = 0;
+    lv_obj_t *target = (lv_obj_t *)lv_event_get_target(e);
+    
+    const int32_t value = lv_slider_get_value(target);
+
+    if (lvgl_obj_to_id(target, &page_id, &control_id) != 0) {
+        return;
+    }
+
+    /* 点击事件映射为按下；需要发送弹起时可在释放事件中发送。 */
+    SetSliderValue(page_id, control_id, (uint32_t)value);
+}

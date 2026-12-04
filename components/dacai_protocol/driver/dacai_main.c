@@ -142,7 +142,10 @@ void ProcessMessage(PCTRL_MSG msg, uint16 size)
                     // NotifyTextFormat(screen_id, control_id, msg->param);
                     break;
                 case MSG_SET_DATA:   // 控件数据写入
+                {
+                    msg->param[size-11] = '\0';  // 确保字符串以空字符结尾
                     NotifySetData(screen_id, control_id, msg->param, size-7-4 );
+                }
                     break;
                 case MSG_GET_DATA:   // 控件数据读取
                     //  TODO

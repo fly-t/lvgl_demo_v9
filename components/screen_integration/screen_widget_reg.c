@@ -26,7 +26,6 @@ void screen_widget_main_register(void){
     if (objects.lv_01_01) lv_obj_set_name(objects.lv_01_01, "lv_01_01");
     if (objects.lv_01_02) lv_obj_set_name(objects.lv_01_02, "lv_01_02");
     if (objects.lv_01_03) lv_obj_set_name(objects.lv_01_03, "lv_01_03");
-    if (objects.lv_01_04) lv_obj_set_name(objects.lv_01_04, "lv_01_04");
     if (objects.lv_01_60) lv_obj_set_name(objects.lv_01_60, "lv_01_60");
     if (objects.lv_01_61) lv_obj_set_name(objects.lv_01_61, "lv_01_61");
     if (objects.lv_01_62) lv_obj_set_name(objects.lv_01_62, "lv_01_62");

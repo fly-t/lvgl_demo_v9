@@ -21,6 +21,7 @@ static int32  test_value        = 0;      // 测试值
 #include <stdint.h>
 
 __attribute__((weak)) void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t* data, uint16_t length){};
+__attribute__((weak)) void NotifySetSliderValue(uint16_t screen_id, uint16_t widget_id, uint32_t value){};
 
 void dacai_socket_receive(const uint8_t *data, uint16_t length)
 {
@@ -145,6 +146,13 @@ void ProcessMessage(PCTRL_MSG msg, uint16 size)
                 {
                     msg->param[size-11] = '\0';  // 确保字符串以空字符结尾
                     NotifySetData(screen_id, control_id, msg->param, size-7-4 );
+                }
+                    break;
+
+                case MSG_SET_SLIDER_VALUE:   // slider控件数据写入
+                {
+                    uint32_t value = PTR2U32(msg->param);
+                    NotifySetSliderValue(screen_id, control_id, value);
                 }
                     break;
                 case MSG_GET_DATA:   // 控件数据读取

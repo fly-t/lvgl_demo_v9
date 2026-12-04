@@ -28,7 +28,7 @@ extern "C" {
  *        根据 screen_id 和 widget_id 更新 EEZ LVGL 对象。
  */
 void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t *data, uint16_t length);
-
+void NotifySetSliderValue(uint16_t screen_id, uint16_t widget_id, uint32_t value) ;
 #ifdef __cplusplus
 }
 #endif

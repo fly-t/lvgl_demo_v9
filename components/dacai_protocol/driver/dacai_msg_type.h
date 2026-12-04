@@ -33,7 +33,7 @@
 
 /* ---- 控件数据读写（最常用） ---- */
 #define MSG_SET_DATA             0x10  /* SetButtonValue/SetTextValue/SetProgressValue/
-                                         SetMeterValue/SetSliderValue/SetSelectorValue 写控件数据 */
+                                         SetMeterValue/SetSelectorValue 写控件数据 */
 #define MSG_GET_DATA             0x11  /* GetControlValue  读取控件数据/状态上报 */
 
 /* ---- 批量更新 ---- */
@@ -80,6 +80,10 @@
 #define MSG_HGRAPH_ENABLE        0x61  /* HistoryGraph_EnableSampling 允许/禁止采样 */
 #define MSG_HGRAPH_SHOW_CHANNEL  0x62  /* HistoryGraph_ShowChannel 显示/隐藏通道 */
 #define MSG_HGRAPH_SET_TIME      0x63  /* HistoryGraph_SetTimeLength/FullScreen/Zoom 时间设置 */
+
+/* ---- 滑块控件(SetSliderValue) ---- */
+#define MSG_SET_SLIDER_VALUE     0x70  /* SetSliderValue     设置滑块值 */
+
 
 /* ---- 控件数值保存到 FLASH（FIRMWARE_VER >= 921） ---- */
 #define MSG_FLASH_SAVE_BEGIN     0xAA  /* FlashBeginSaveControl */

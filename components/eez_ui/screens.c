@@ -81,7 +81,7 @@ static void event_handler_cb_main_lv_01_91(lv_event_t *e) {
     void *flowState = lv_event_get_user_data(e);
     (void)flowState;
     
-    if (event == LV_EVENT_VALUE_CHANGED) {
+    if (event == LV_EVENT_RELEASED) {
         e->user_data = (void *)0;
         action_slidebar_changed(e);
     }
@@ -99,7 +99,7 @@ static void event_handler_cb_main_lv_01_90(lv_event_t *e) {
             assignIntegerProperty(flowState, 43, 3, value, "Failed to assign Value in Slider widget");
         }
     }
-    if (event == LV_EVENT_VALUE_CHANGED) {
+    if (event == LV_EVENT_RELEASED) {
         e->user_data = (void *)0;
         action_slidebar_changed(e);
     }

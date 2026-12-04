@@ -6,6 +6,6 @@ idf_component_register(
     "ui_tx_bind.c"
     "tools.c"
     INCLUDE_DIRS "."
-    REQUIRES eez_ui dacai_protocol
+    REQUIRES eez_ui dacai_protocol waveshare__esp32_p4_platform
     WHOLE_ARCHIVE
 )

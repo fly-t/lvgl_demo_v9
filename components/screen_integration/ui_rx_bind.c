@@ -1,4 +1,5 @@
 #include "ui_rx_bind.h"
+#include "bsp/esp-bsp.h"
 #include "misc/lv_types.h"
 #include "tools.h"
 
@@ -18,7 +19,9 @@ void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t *data, uint16
         return;
     }
 
+    bsp_display_lock(-1);
     lv_label_set_text(obj, (char*)data);
+    bsp_display_unlock();
     
 
     ESP_LOGI(TAG, "handled screen_id=%u widget_id=%u len=%u", screen_id, widget_id, length);

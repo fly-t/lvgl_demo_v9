@@ -1,16 +1,12 @@
 #include "ui_bind.h"
 #include "misc/lv_types.h"
-#include "screens.h"
 #include "tools.h"
 
-
-#include "esp_log.h"
 #include "widgets/label/lv_label.h"
 #include <stddef.h>
 
-
-typedef void (*ui_widget_handler_t)(const uint8_t *data, uint16_t length);
-
+#include "esp_log.h"
+static const char* TAG = "ui_bind";
 
 
 void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t *data, uint16_t length) {

@@ -11,52 +11,6 @@ const char *TAG = "page_actions";
 #include "hmi_driver.h"
 
 
-
-/* 根据 LVGL 对象映射对应的 DaCai 控件编号。 */
-static int dc_lvgl_mapping(lv_obj_t *target,
-                           uint16_t *page_id,
-                           uint16_t *widget_id)
-{
-    if (target == NULL || page_id == NULL || widget_id == NULL) {
-        return -1;
-    }
-
-    const char *name = lv_obj_get_name(target);
-         
-    unsigned int page = 0;
-    unsigned int widget = 0;
-
-    char extra;
-    if (name == NULL ||
-        sscanf(name, "lv_%u_%u%c", &page, &widget, &extra) != 2 ||
-        page > UINT16_MAX ||
-        widget > UINT16_MAX) {
-        ESP_LOGW(TAG, "控件名称无法解析: %s", name != NULL ? name : "(空)");
-        return -1;
-    }
-    
-    *page_id = (uint16_t)page;
-    *widget_id = (uint16_t)widget;
-    ESP_LOGI(TAG, "page:%u, widget:%u", page, widget);
-
-    return 0;
-}
-
-/* eez中按钮的native回调 */
-void action_btn_clicked(lv_event_t *e)
-{
-    uint16_t control_id = 0;
-    uint16_t page_id = 0;
-    lv_obj_t *target = (lv_obj_t *)lv_event_get_target(e);
-    if (dc_lvgl_mapping(target, &page_id, &control_id) != 0) {
-        return;
-    }
-
-    /* 点击事件映射为按下；需要发送弹起时可在释放事件中发送。 */
-    SetButtonValue(page_id, control_id, 1);
-}
-
-
 void app_integration_init(void)
 {
     /* EEZ 名称表不会自动设置 LVGL 对象名，这里按协议命名规则显式设置。 */

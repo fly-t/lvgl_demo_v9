@@ -73,7 +73,7 @@ void dacai_task_entry(void* argument)
         //     UpdateUI();
         // }
         // timer_tick_count++;
-        vTaskDelay(pdMS_TO_TICKS(100));
+        vTaskDelay(pdMS_TO_TICKS(1));
     }
 }
 /*!

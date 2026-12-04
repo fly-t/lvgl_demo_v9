@@ -13,7 +13,7 @@
 objects_t objects;
 
 static const char *screen_names[] = { "Main", "WIFI", "System" };
-static const char *object_names[] = { "main", "wifi", "system", "lv_01_05", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_version", "lab_version", "line_dev", "btn_dev", "lv_01_01", "lv_01_02", "lv_01_03", "lv_01_04", "obj4", "obj5", "obj6", "obj7", "panl_wifi_list", "obj8", "obj9", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj10", "btn_refresh_wifi", "label_refresh_wifi", "obj11", "keyboard" };
+static const char *object_names[] = { "main", "wifi", "system", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_version", "lab_version", "line_dev", "btn_dev", "lv_01_01", "lv_01_02", "lv_01_03", "lv_01_04", "lv_01_05", "obj4", "obj5", "obj6", "obj7", "panl_wifi_list", "obj8", "obj9", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj10", "btn_refresh_wifi", "label_refresh_wifi", "obj11", "keyboard" };
 
 //
 // Event handlers
@@ -28,7 +28,7 @@ static void event_handler_cb_main_btn_wlan(lv_event_t *e) {
     
     if (event == LV_EVENT_CLICKED) {
         e->user_data = (void *)0;
-        flowPropagateValueLVGLEvent(flowState, 6, 0, e);
+        flowPropagateValueLVGLEvent(flowState, 5, 0, e);
     }
 }
 
@@ -155,14 +155,6 @@ void create_screen_main() {
     lv_obj_set_size(obj, 1280, 800);
     {
         lv_obj_t *parent_obj = obj;
-        {
-            // lv_01_05
-            lv_obj_t *obj = lv_label_create(parent_obj);
-            objects.lv_01_05 = obj;
-            lv_obj_set_pos(obj, 802, 57);
-            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_label_set_text_static(obj, "Hello, world!");
-        }
         {
             lv_obj_t *obj = lv_slider_create(parent_obj);
             lv_obj_set_pos(obj, 96, 701);
@@ -489,6 +481,14 @@ void create_screen_main() {
                 }
             }
         }
+        {
+            // lv_01_05
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.lv_01_05 = obj;
+            lv_obj_set_pos(obj, 476, 358);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            lv_label_set_text_static(obj, "Hello, world!");
+        }
     }
     
     tick_screen_main();
@@ -498,7 +498,7 @@ void tick_screen_main() {
     void *flowState = getFlowState(0, 0);
     (void)flowState;
     {
-        const char *new_val = evalTextProperty(flowState, 7, 3, "Failed to evaluate Text in Label widget");
+        const char *new_val = evalTextProperty(flowState, 6, 3, "Failed to evaluate Text in Label widget");
         const char *cur_val = lv_label_get_text(objects.obj4);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj4;
@@ -507,7 +507,7 @@ void tick_screen_main() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 11, 3, "Failed to evaluate Text in Label widget");
+        const char *new_val = evalTextProperty(flowState, 10, 3, "Failed to evaluate Text in Label widget");
         const char *cur_val = lv_label_get_text(objects.obj5);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj5;
@@ -516,7 +516,7 @@ void tick_screen_main() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 15, 3, "Failed to evaluate Text in Label widget");
+        const char *new_val = evalTextProperty(flowState, 14, 3, "Failed to evaluate Text in Label widget");
         const char *cur_val = lv_label_get_text(objects.obj6);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj6;
@@ -525,7 +525,7 @@ void tick_screen_main() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 19, 3, "Failed to evaluate Text in Label widget");
+        const char *new_val = evalTextProperty(flowState, 18, 3, "Failed to evaluate Text in Label widget");
         const char *cur_val = lv_label_get_text(objects.obj7);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj7;

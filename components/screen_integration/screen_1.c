@@ -14,6 +14,7 @@
  * </table>
  */
 #include "screen_1.h"
+#include "tools.h"
 #include "screens.h"
 
 
@@ -21,6 +22,7 @@
  * @brief 注册需要mcu处理的组件名
  */
 void screen_1_init(void){
+    register_screen(1, objects.main);
     if (objects.lv_01_01) lv_obj_set_name(objects.lv_01_01, "lv_01_01");
     if (objects.lv_01_02) lv_obj_set_name(objects.lv_01_02, "lv_01_02");
     if (objects.lv_01_03) lv_obj_set_name(objects.lv_01_03, "lv_01_03");

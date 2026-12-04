@@ -1,3 +1,19 @@
+/**
+ * @file ui_bind.h
+ * @brief lvgl和dacai 绑定相关函数声明
+ * @author Tengfei Zhang (izhangtengfei@163.com)
+ * @version 1.0
+ * @date 2026-12-04 08:26
+ * 
+ * @copyright Copyright (c) 2026  Tengfei Zhang All rights reserved
+ * 
+ * @par 修改日志:
+ * <table>
+ * <tr><th>Date       <th>Version <th>Author  <th>Description
+ * <tr><td>2026-12-04 08:26 <td>1.0     <td>peanutBean     <td>内容
+ * </table>
+ */
+
 #ifndef __UI_BIND_H__
 #define __UI_BIND_H__
 

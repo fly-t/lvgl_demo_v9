@@ -75,8 +75,8 @@ void NotifySetBgColor(uint16_t screen_id, uint16_t widget_id, uint16_t rgb565) {
 
     bsp_display_lock(-1);
     // rgb565转换成RGB888
-    uint8_t r = ((rgb565 >> 11) & 0x1F) * 255 / 31;  // 31 → 255
-    uint8_t g = ((rgb565 >> 5)  & 0x3F) * 255 / 63;  // 63 → 255
+    uint8_t r = ((rgb565 >> 11) & 0x1F) * 255 / 31;  // 31(2^5) → 255
+    uint8_t g = ((rgb565 >> 5)  & 0x3F) * 255 / 63;  // 63(2^6) → 255
     uint8_t b =  (rgb565        & 0x1F) * 255 / 31;  //  0 → 0
     lv_color_t c = lv_color_make(r, g, b);          
     lv_obj_set_style_bg_color(obj, c, LV_PART_MAIN | LV_STATE_DEFAULT);

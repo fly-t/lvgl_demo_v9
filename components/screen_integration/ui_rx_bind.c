@@ -129,8 +129,10 @@ void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t *data, uint16
             .data.btn_state = state,
         };
         if (xQueueSend(s_ui_rx_queue, &msg, 0) != pdTRUE) {
-            ESP_LOGW(TAG, "ui_rx_queue full, drop btn_state s_id=%u w_id=%u", screen_id, widget_id);
+            ESP_LOGW(TAG, "ui_rx_queue full, btn_state s_id=%u w_id=%u", screen_id, widget_id);
         }
+        ESP_LOGW(TAG, "sync btn start!!, btn_state s_id=%u w_id=%u state:%d", screen_id, widget_id, state);
+
         return;
     }
 

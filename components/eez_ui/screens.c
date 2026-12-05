@@ -13,7 +13,7 @@
 objects_t objects;
 
 static const char *screen_names[] = { "Main", "WIFI", "System" };
-static const char *object_names[] = { "main", "wifi", "system", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_version", "lab_version", "line_dev", "btn_dev", "lv_01_02", "obj4", "lv_01_55", "lv_01_03", "obj5", "lv_01_56", "lv_01_57", "lv_01_58", "lv_01_59", "lv_01_60", "lv_01_61", "lv_01_62", "lv_01_63", "lv_01_64", "lv_01_65", "lv_01_66", "lv_01_67", "lv_01_91", "oxy_speed_dot1", "oxy_speed_dot2", "oxy_speed_dot3", "lv_01_90", "press_dot1", "press_dot2", "press_dot3", "press_dot4", "press_dot5", "lv_01_69", "lv_01_01", "obj6", "obj7", "obj8", "obj9", "panl_wifi_list", "obj10", "obj11", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj12", "btn_refresh_wifi", "label_refresh_wifi", "obj13", "keyboard" };
+static const char *object_names[] = { "main", "wifi", "system", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_version", "lab_version", "line_dev", "btn_dev", "lv_01_02", "obj4", "lv_01_55", "lv_01_03", "obj5", "lv_01_56", "lv_01_57", "lv_01_58", "lv_01_59", "lv_01_60", "lv_01_61", "lv_01_62", "lv_01_63", "lv_01_64", "lv_01_65", "lv_01_66", "lv_01_67", "lv_01_91", "oxy_speed_dot1", "oxy_speed_dot2", "oxy_speed_dot3", "lv_01_90", "press_dot1", "press_dot2", "press_dot3", "press_dot4", "press_dot5", "lv_01_69", "lv_01_01", "lab_start_statue", "obj6", "obj7", "obj8", "obj9", "panl_wifi_list", "obj10", "obj11", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj12", "btn_refresh_wifi", "label_refresh_wifi", "obj13", "keyboard" };
 
 //
 // Event handlers
@@ -103,6 +103,10 @@ static void event_handler_cb_main_lv_01_01(lv_event_t *e) {
     if (event == LV_EVENT_CLICKED) {
         e->user_data = (void *)0;
         flowPropagateValueLVGLEvent(flowState, 48, 0, e);
+    }
+    if (event == LV_EVENT_CLICKED) {
+        e->user_data = (void *)0;
+        action_btn_clicked(e);
     }
 }
 
@@ -774,11 +778,13 @@ void create_screen_main() {
             {
                 lv_obj_t *parent_obj = obj;
                 {
+                    // lab_start_statue
                     lv_obj_t *obj = lv_label_create(parent_obj);
+                    objects.lab_start_statue = obj;
                     lv_obj_set_pos(obj, 0, 0);
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_label_set_text_static(obj, "Button");
+                    lv_label_set_text_static(obj, "Start");
                 }
             }
         }

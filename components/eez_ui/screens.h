@@ -60,6 +60,7 @@ typedef struct _objects_t {
     lv_obj_t *press_dot5;
     lv_obj_t *lv_01_69;
     lv_obj_t *lv_01_01;
+    lv_obj_t *lab_start_statue;
     lv_obj_t *obj6;
     lv_obj_t *obj7;
     lv_obj_t *obj8;

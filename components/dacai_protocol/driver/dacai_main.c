@@ -22,6 +22,7 @@ static int32  test_value        = 0;      // 测试值
 
 __attribute__((weak)) void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t* data, uint16_t length){};
 __attribute__((weak)) void NotifySetSliderValue(uint16_t screen_id, uint16_t widget_id, uint32_t value){};
+__attribute__((weak)) void NotifySetBgColor(uint16_t screen_id, uint16_t widget_id, uint16_t rgb565){};
 
 void dacai_socket_receive(const uint8_t *data, uint16_t length)
 {
@@ -159,6 +160,13 @@ void ProcessMessage(PCTRL_MSG msg, uint16 size)
                     //  TODO
                     //  NotifyGetData(screen_id, control_id);
                     break;
+                
+                case MSG_SET_BACK_COLOR:// 控件背景颜色设置
+                {
+                    uint16_t rgb565 = PTR2U16(msg->param);
+                    NotifySetBgColor(screen_id, control_id, rgb565);
+                }
+                break;
             }
             break;
         }

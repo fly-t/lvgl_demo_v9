@@ -25,4 +25,14 @@ void set_var_air_speed(int32_t value) {
     air_speed = value;
 }
 
+int32_t btn_start_statue;
+
+int32_t get_var_btn_start_statue() {
+    return btn_start_statue;
+}
+
+void set_var_btn_start_statue(int32_t value) {
+    btn_start_statue = value;
+}
+
 

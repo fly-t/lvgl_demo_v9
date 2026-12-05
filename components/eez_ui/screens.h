@@ -31,7 +31,6 @@ typedef struct _objects_t {
     lv_obj_t *lab_version;
     lv_obj_t *line_dev;
     lv_obj_t *btn_dev;
-    lv_obj_t *lv_01_01;
     lv_obj_t *lv_01_02;
     lv_obj_t *obj4;
     lv_obj_t *lv_01_55;
@@ -59,6 +58,8 @@ typedef struct _objects_t {
     lv_obj_t *press_dot3;
     lv_obj_t *press_dot4;
     lv_obj_t *press_dot5;
+    lv_obj_t *lv_01_01;
+    lv_obj_t *lv_01_68;
     lv_obj_t *obj6;
     lv_obj_t *obj7;
     lv_obj_t *obj8;

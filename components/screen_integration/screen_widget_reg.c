@@ -36,6 +36,7 @@ void screen_widget_main_register(void){
     if (objects.lv_01_65) lv_obj_set_name(objects.lv_01_65, "lv_01_65");
     if (objects.lv_01_66) lv_obj_set_name(objects.lv_01_66, "lv_01_66");
     if (objects.lv_01_67) lv_obj_set_name(objects.lv_01_67, "lv_01_67");
+    if (objects.lv_01_68) lv_obj_set_name(objects.lv_01_68, "lv_01_68");
     /* slider */
     if (objects.lv_01_90) lv_obj_set_name(objects.lv_01_90, "lv_01_90");
     if (objects.lv_01_91) lv_obj_set_name(objects.lv_01_91, "lv_01_91");

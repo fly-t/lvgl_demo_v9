@@ -13,13 +13,15 @@ extern "C" {
 // Flow global variables
 
 enum FlowGlobalVariables {
-    FLOW_GLOBAL_VARIABLE_SLID_OXY_PRESS_CUR_DOT_POS = 0
+    FLOW_GLOBAL_VARIABLE_NONE
 };
 
 // Native global variables
 
 extern int32_t get_var_air_speed();
 extern void set_var_air_speed(int32_t value);
+extern int32_t get_var_btn_start_statue();
+extern void set_var_btn_start_statue(int32_t value);
 
 #ifdef __cplusplus
 }

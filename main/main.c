@@ -36,7 +36,7 @@ static int dc_socket_send(const uint8_t *data, size_t length)
     if (sent < 0) {
         ESP_LOGE(TAG, "DaCai socket 发送失败: errno=%d", errno);
     } else {
-        ESP_LOGI(TAG, "DaCai socket 已发送 %d/%u 字节", sent, (unsigned)length);
+        // ESP_LOGI(TAG, "DaCai socket 已发送 %d/%u 字节", sent, (unsigned)length);
     }
     return sent;
 }

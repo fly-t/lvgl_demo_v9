@@ -13,7 +13,7 @@
 objects_t objects;
 
 static const char *screen_names[] = { "Main", "WIFI", "System" };
-static const char *object_names[] = { "main", "wifi", "system", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_version", "lab_version", "line_dev", "btn_dev", "lv_01_02", "obj4", "lv_01_55", "lv_01_03", "obj5", "lv_01_56", "lv_01_57", "lv_01_58", "lv_01_59", "lv_01_60", "lv_01_61", "lv_01_62", "lv_01_63", "lv_01_64", "lv_01_65", "lv_01_66", "lv_01_67", "lv_01_91", "oxy_speed_dot1", "oxy_speed_dot2", "oxy_speed_dot3", "lv_01_90", "press_dot1", "press_dot2", "press_dot3", "press_dot4", "press_dot5", "lv_01_01", "lv_01_68", "obj6", "obj7", "obj8", "obj9", "panl_wifi_list", "obj10", "obj11", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj12", "btn_refresh_wifi", "label_refresh_wifi", "obj13", "keyboard" };
+static const char *object_names[] = { "main", "wifi", "system", "obj0", "obj1", "btn_wlan", "obj2", "btn_ble", "obj3", "btn_version", "lab_version", "line_dev", "btn_dev", "lv_01_02", "obj4", "lv_01_55", "lv_01_03", "obj5", "lv_01_56", "lv_01_57", "lv_01_58", "lv_01_59", "lv_01_60", "lv_01_61", "lv_01_62", "lv_01_63", "lv_01_64", "lv_01_65", "lv_01_66", "lv_01_67", "lv_01_91", "oxy_speed_dot1", "oxy_speed_dot2", "oxy_speed_dot3", "lv_01_90", "press_dot1", "press_dot2", "press_dot3", "press_dot4", "press_dot5", "lv_01_69", "lv_01_01", "obj6", "obj7", "obj8", "obj9", "panl_wifi_list", "obj10", "obj11", "panel_wifi_item_list", "panel_input_wifi_psd", "lab_wifi_ssid", "textarea_wifi_psd", "btn_wifi_psd_sure", "obj12", "btn_refresh_wifi", "label_refresh_wifi", "obj13", "keyboard" };
 
 //
 // Event handlers
@@ -50,6 +50,10 @@ static void event_handler_cb_main_lv_01_02(lv_event_t *e) {
     
     if (event == LV_EVENT_CLICKED) {
         e->user_data = (void *)0;
+        flowPropagateValueLVGLEvent(flowState, 20, 0, e);
+    }
+    if (event == LV_EVENT_CLICKED) {
+        e->user_data = (void *)0;
         action_btn_clicked(e);
     }
 }
@@ -59,6 +63,10 @@ static void event_handler_cb_main_lv_01_03(lv_event_t *e) {
     void *flowState = lv_event_get_user_data(e);
     (void)flowState;
     
+    if (event == LV_EVENT_CLICKED) {
+        e->user_data = (void *)0;
+        flowPropagateValueLVGLEvent(flowState, 23, 0, e);
+    }
     if (event == LV_EVENT_CLICKED) {
         e->user_data = (void *)0;
         action_btn_clicked(e);
@@ -92,9 +100,9 @@ static void event_handler_cb_main_lv_01_01(lv_event_t *e) {
     void *flowState = lv_event_get_user_data(e);
     (void)flowState;
     
-    if (event == LV_EVENT_LONG_PRESSED) {
+    if (event == LV_EVENT_CLICKED) {
         e->user_data = (void *)0;
-        action_btn_clicked(e);
+        flowPropagateValueLVGLEvent(flowState, 48, 0, e);
     }
 }
 
@@ -582,7 +590,7 @@ void create_screen_main() {
             lv_obj_set_pos(obj, 149, 392);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &lv_font_montserrat_22, LV_PART_MAIN | LV_STATE_DEFAULT);
-            lv_label_set_text_static(obj, "Hello");
+            lv_label_set_text(obj, "");
         }
         {
             // lv_01_67
@@ -591,7 +599,7 @@ void create_screen_main() {
             lv_obj_set_pos(obj, 415, 398);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &lv_font_montserrat_22, LV_PART_MAIN | LV_STATE_DEFAULT);
-            lv_label_set_text_static(obj, "Hello");
+            lv_label_set_text_static(obj, "45");
         }
         {
             // lv_01_91
@@ -747,23 +755,30 @@ void create_screen_main() {
             }
         }
         {
+            // lv_01_69
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.lv_01_69 = obj;
+            lv_obj_set_pos(obj, 526, 210);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            lv_label_set_text(obj, "");
+        }
+        {
             // lv_01_01
             lv_obj_t *obj = lv_button_create(parent_obj);
             objects.lv_01_01 = obj;
-            lv_obj_set_pos(obj, 424, 147);
-            lv_obj_set_size(obj, 256, 57);
+            lv_obj_set_pos(obj, 429, 151);
+            lv_obj_set_size(obj, 251, 50);
             lv_obj_add_event_cb(obj, event_handler_cb_main_lv_01_01, LV_EVENT_ALL, flowState);
+            lv_obj_add_flag(obj, LV_OBJ_FLAG_CHECKABLE);
+            lv_obj_set_style_bg_color(obj, lv_color_hex(0xcbc066), LV_PART_MAIN | LV_STATE_CHECKED);
             {
                 lv_obj_t *parent_obj = obj;
                 {
-                    // lv_01_68
                     lv_obj_t *obj = lv_label_create(parent_obj);
-                    objects.lv_01_68 = obj;
                     lv_obj_set_pos(obj, 0, 0);
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_obj_set_style_text_font(obj, &lv_font_montserrat_44, LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_label_set_text_static(obj, "Start");
+                    lv_label_set_text_static(obj, "Button");
                 }
             }
         }
@@ -808,6 +823,24 @@ void tick_screen_main() {
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj9;
             lv_label_set_text(objects.obj9, new_val);
+            tick_value_change_obj = NULL;
+        }
+    }
+    {
+        const char *new_val = evalTextProperty(flowState, 35, 3, "Failed to evaluate Text in Label widget");
+        const char *cur_val = lv_label_get_text(objects.lv_01_66);
+        if (strcmp(new_val, cur_val) != 0) {
+            tick_value_change_obj = objects.lv_01_66;
+            lv_label_set_text(objects.lv_01_66, new_val);
+            tick_value_change_obj = NULL;
+        }
+    }
+    {
+        const char *new_val = evalTextProperty(flowState, 47, 3, "Failed to evaluate Text in Label widget");
+        const char *cur_val = lv_label_get_text(objects.lv_01_69);
+        if (strcmp(new_val, cur_val) != 0) {
+            tick_value_change_obj = objects.lv_01_69;
+            lv_label_set_text(objects.lv_01_69, new_val);
             tick_value_change_obj = NULL;
         }
     }

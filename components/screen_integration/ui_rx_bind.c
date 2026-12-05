@@ -2,6 +2,7 @@
 #include "bsp/esp-bsp.h"
 #include "misc/lv_types.h"
 #include "tools.h"
+#include "vars.h"
 
 #include "widgets/label/lv_label.h"
 #include "freertos/FreeRTOS.h"
@@ -20,6 +21,7 @@ typedef enum {
     UI_RX_MSG_LABEL = 0,
     UI_RX_MSG_SLIDER,
     UI_RX_MSG_BG_COLOR,
+    UI_RX_MSG_BTN_STATE,
 } ui_rx_msg_type_t;
 
 typedef struct {
@@ -30,6 +32,7 @@ typedef struct {
         char text[UI_RX_TEXT_MAX_LEN];
         uint32_t slider_val;
         uint16_t rgb565;
+        int32_t btn_state;
     } data;
 } ui_rx_msg_t;
 
@@ -70,6 +73,14 @@ static void ui_rx_timer_cb(lv_timer_t *timer)
             lv_obj_set_style_bg_color(obj, lv_color_make(r, g, b), LV_PART_MAIN | LV_STATE_DEFAULT);
             break;
         }
+
+        case UI_RX_MSG_BTN_STATE:
+            if (msg.data.btn_state) {
+                lv_obj_add_state(obj, LV_STATE_CHECKED);
+            } else {
+                lv_obj_clear_state(obj, LV_STATE_CHECKED);
+            }
+            break;
         }
     }
 }
@@ -99,6 +110,29 @@ static void ui_rx_ensure_init(void)
 void NotifySetData(uint16_t screen_id, uint16_t widget_id, uint8_t *data, uint16_t length) {
     ui_rx_ensure_init();
     if (s_ui_rx_queue == NULL) return;
+
+    /* 拦截启动按钮同步状态 */
+    if (screen_id == 1 && widget_id == 1) {
+        int32_t state = 0;
+        if (data != NULL && length > 0) {
+            if (strncmp((const char *)data, "Start", length) == 0 ||
+                strncmp((const char *)data, "1", length) == 0) {
+                state = 1;
+            }
+        }
+        set_var_btn_start_statue(state);
+
+        ui_rx_msg_t msg = {
+            .type = UI_RX_MSG_BTN_STATE,
+            .screen_id = screen_id,
+            .widget_id = widget_id,
+            .data.btn_state = state,
+        };
+        if (xQueueSend(s_ui_rx_queue, &msg, 0) != pdTRUE) {
+            ESP_LOGW(TAG, "ui_rx_queue full, drop btn_state s_id=%u w_id=%u", screen_id, widget_id);
+        }
+        return;
+    }
 
     ui_rx_msg_t msg = {
         .type = UI_RX_MSG_LABEL,

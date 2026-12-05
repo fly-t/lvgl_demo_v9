@@ -27,9 +27,10 @@ void action_btn_clicked(lv_event_t *e)
     if (lvgl_obj_to_id(target, &page_id, &control_id) != 0) {
         return;
     }
+    const int32_t value = lv_obj_has_state(target, LV_STATE_CHECKED);
 
     /* 点击事件映射为按下；需要发送弹起时可在释放事件中发送。 */
-    SetButtonValue(page_id, control_id, 1);
+    SetButtonValue(page_id, control_id, value);
 }
 
 
